@@ -831,6 +831,7 @@ button{-webkit-user-select:none;user-select:none}
 .stop #nowsub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:9px}
 .now .src{color:#17603B}
 html[data-theme=dark] .now .src{color:#8BE3B0}
+.leg{grid-template-columns:minmax(0,1fr) !important}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -860,10 +861,9 @@ document.documentElement.setAttribute("data-mode",m)})();
 
 <main class="wrap">
   <div class="warn" id="warn" hidden></div>
-  <section class="dest" aria-label="Where the ship is now and its next stop">
+  <section class="dest" aria-label="Next stop">
     <div class="pills"><p class="day" id="dayline"></p><p class="day" id="shiptime"></p></div>
     <div class="leg">
-      <div class="stop now"><span class="tag"><i></i>Now</span><h1 id="nowname"></h1><p id="nowsub"></p></div>
       <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p><span class="chip" id="hoptxt"></span></div>
     </div>
   </section>
@@ -1075,12 +1075,10 @@ function renderIntro() {
   if (S.obs_wave_m != null) ob.push(`Waves ${U.wave(S.obs_wave_m)}`);
   if (S.obs_wind_ms != null) ob.push(`Wind ${U.wind(S.obs_wind_ms * 1.944)}`);
   if (S.obs_temp_c != null) ob.push(U.temp(S.obs_temp_c));
-  $("nowname").textContent = `${ll(S.lat, "S", "N")}, ${ll(S.lon, "W", "E")}`;
-  $("nowsub").innerHTML = (ob.length ? `<span class="arr">${esc(ob.join(", "))}</span>` : "") + '<span class="src">From CruiseMapper</span>';
   $("hoptxt").textContent = "";
   $("destname").textContent = S.destination ? S.destination : "Not Reported";
   const en = S.dest && S.dest.name && S.destination && S.dest.name.toLowerCase() !== S.destination.toLowerCase() ? S.dest.name : "";
-  $("destsub").innerHTML = (en ? `<span class="arr">${esc(en)} in English</span>` : "") + '<span class="src">From CruiseMapper</span>';
+  $("destsub").innerHTML = en ? `<span class="arr">${esc(en)} in English</span>` : "";
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "Sheltered Water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `Gusts ${U.wind(r.gust)}`]);
