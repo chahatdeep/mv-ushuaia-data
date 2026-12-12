@@ -798,6 +798,15 @@ button.day:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
   .dest .pills.chi #dayline{padding-right:4px;gap:0}
 }
 @media (min-width:421px) and (max-width:640px){.pills.chi #shiptime .dl{display:inline}.pills.chi #shiptime .ds{display:none}}
+/* header controls share one height; on phones the two rows on the right are the same width */
+.modeseg{height:36px;box-sizing:border-box;align-items:stretch}
+.modeseg button{padding-top:0;padding-bottom:0;line-height:1}
+@media (max-width:760px){
+  .hbtns,.modeseg{justify-self:stretch}
+  .hbtns .hbtn:not(.icon){flex:1}
+  .modeseg{display:flex}
+  .modeseg button{flex:1}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
