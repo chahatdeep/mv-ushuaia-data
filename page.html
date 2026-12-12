@@ -718,7 +718,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--amb);
 }
 /* Now and next stop, first thing on the page */
 .dest{margin-top:24px;border-radius:28px;padding:20px 24px 24px;background:var(--glass);box-shadow:var(--edge)}
-.dest .day{font:600 15px/1.2 var(--body);color:var(--orange-ink);margin:0 0 16px}
+.dest .day{display:inline-flex;align-items:center;gap:9px;font:500 14.5px/1 var(--body);color:var(--ink2);margin:0 0 18px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--track)}
+.dest .day b{font-weight:700;color:var(--wash);background:var(--navy);padding:6px 11px;border-radius:999px}
 .leg{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.5fr) minmax(0,1fr);gap:0 28px;align-items:center}
 .stop{min-width:0}
 .tag{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--body);padding:6px 11px;border-radius:999px;margin-bottom:10px;background:var(--track);color:var(--ink2)}
@@ -727,23 +728,21 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--amb);
 .stop h1,.stop h2{font-size:clamp(24px,2.7vw,38px);line-height:1.08;letter-spacing:-.035em;margin:0;color:var(--ink)}
 .stop p{font-size:15.5px;line-height:1.35;color:var(--ink2);margin:8px 0 0}
 .stop p i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
-.hop{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);min-width:0}
-.hop em{font-style:normal;font-size:14.5px;font-weight:600;white-space:nowrap;color:var(--ink2)}
-.hop .ln{display:flex;align-items:center;width:100%}
-.hop .ln::before{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 12px)}
-.hop .ln svg{width:14px;height:14px;margin-left:-2px;flex:none}
-.hero h2{font-size:clamp(26px,2.6vw,36px);line-height:1.08;letter-spacing:-.035em;margin:0 0 18px}
-.mapwrap{margin-top:20px}
-.mbtn[hidden]{display:none}
+.hop{display:flex;align-items:center;min-width:0;color:var(--muted)}
+.hop::before,.hop .ln::before{content:"";flex:1;height:2px;border-radius:2px;background:currentColor;opacity:.45}
+.hop em{flex:none;font-style:normal;font-size:14.5px;font-weight:600;line-height:1;white-space:nowrap;color:var(--ink);padding:9px 14px;border-radius:999px;background:var(--lens);box-shadow:var(--lens-shadow)}
+.hop em:empty{display:none}
+.hop .ln{flex:1;display:flex;align-items:center}
+.hop .ln svg{width:14px;height:14px;margin-left:-9px;flex:none}
 @media (max-width:760px){
   .dest{padding:18px 18px 20px;border-radius:24px;margin-top:16px}
-  .dest .day{margin-bottom:14px}
+  .dest .day{margin-bottom:16px}
   .leg{grid-template-columns:1fr;gap:0}
   .stop h1,.stop h2{font-size:27px}
-  .hop{flex-direction:row;gap:10px;margin:10px 0 12px 5px}
-  .hop .ln{order:-1;width:auto;height:30px;flex-direction:column}
-  .hop .ln::before{width:2px;height:auto;background:repeating-linear-gradient(180deg,currentColor 0 5px,transparent 5px 10px)}
-  .hop .ln svg{transform:rotate(90deg);margin:-2px 0 0}
+  .hop{margin:14px 0 14px}
+  .hop::before,.hop .ln::before{display:none}
+  .hop .ln svg{transform:rotate(90deg);margin-left:8px}
+
   .hero h2{font-size:26px;margin-bottom:14px}
   .mapwrap{margin-top:16px}
 }
@@ -971,7 +970,7 @@ function nextChange(t0) {
 function renderIntro() {
   const S = DATA.ship, t = curT(), r = at(t), lv = level(r), d = dayNum(nowS()), dn = clamp(d - 9, 1, 10);
   const day = DATA.days.find(x => x.d === d) || DATA.days[DATA.days.length-1];
-  $("dayline").textContent = `Day ${dn} of 10, ${DOWL[shipDate(nowS()).getUTCDay()]} ${shipDate(nowS()).getUTCDate()} December`;
+  $("dayline").innerHTML = `<b>Day ${dn} of 10</b>${DOWL[shipDate(nowS()).getUTCDay()]} ${shipDate(nowS()).getUTCDate()} December`;
   let h, sub = "";
   const eta = S.eta_landfall, ch = nextChange(t), sh = sheltered(r) || sheltered(S);
   const trend = ch && !sh ? `Sea ${ch.up ? "builds" : "eases"} to ${LV[ch.l].k.toLowerCase()} ${whenWords(ch.t)}.` : "";
