@@ -763,6 +763,8 @@ html[data-theme=dark] .bar::before{background:linear-gradient(rgba(10,16,30,.72)
 @media (max-width:760px), (pointer:coarse){.bar .wrap{background:#F9FBFE}html[data-theme=dark] .bar .wrap{background:#161F32}}
 /* map controls sit under the map at every width, so they never cover its southern edge */
 .mapctl{position:static;margin:6px 0 0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.dest .pills .day{margin:0}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -793,7 +795,7 @@ document.documentElement.setAttribute("data-mode",m)})();
 <main class="wrap">
   <div class="warn" id="warn" hidden></div>
   <section class="dest" aria-label="Where the ship is now and its next stop">
-    <p class="day" id="dayline"></p>
+    <div class="pills"><p class="day" id="dayline"></p><p class="day" id="shiptime"></p></div>
     <div class="leg">
       <div class="stop now"><span class="tag"><i></i>Now</span><h1 id="nowname"></h1><p id="nowsub"></p></div>
       <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p><span class="chip" id="hoptxt"></span></div>
@@ -1032,6 +1034,7 @@ function renderFresh() {
   const a = nowS() - fixT(), old = a > 3 * 3600 || DATA.ship.stale;
   $("dot").className = "dot" + (old ? " old" : "");
   $("fresh").innerHTML = `Updated ${ago(a)}<span class="long">, ${tHour(nowS())} ship time</span>`;
+  $("shiptime").innerHTML = `<b>${tHour(nowS())}</b>Ship Time`;
   const w = $("warn");
   if (a > 6 * 3600) { w.hidden = false; w.textContent = `The ship's position hasn't updated since ${tBoth(fixT())} ship time. Ships often drop off public tracking far from land, so the forecast below carries on from the planned route.`; }
   else w.hidden = true;
@@ -1181,7 +1184,7 @@ function renderTabs(dir) {
   } else {
     renderMap(); renderSel();
     if (dir) slideIn($("map"), dir);
-    $("mapnote").textContent = L.note + (tab === "ship" ? "" : " Point at the map to read a value, press play to run the week, and swipe sideways to change layer.");
+    $("mapnote").textContent = L.note + (tab === "ship" ? "" : " Tap or point at the map to read a value, press play to run the week, and swipe sideways to change layer.");
   }
 }
 
@@ -1245,10 +1248,11 @@ function buildMap() {
     <g id="shipm"><circle class="ping" r="7" fill="none" stroke="#F97A1F" stroke-width="3"/>
       <g id="shipicon" style="filter:drop-shadow(0 2px 3px rgba(10,20,40,.45))"><path d="${HULL}" fill="#F97A1F" stroke="#fff" stroke-width="3.2" stroke-linejoin="round"/><path d="M-4.5 3h9v8.5h-9z" fill="#fff" fill-opacity=".92"/><path d="M0 -12.5V-3" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-opacity=".85"/></g>
       <text class="lbl" x="24" y="-14" style="font-weight:700;fill:#B4520C">MV Ushuaia</text></g>
+    <line id="tipln" stroke="#0B1626" stroke-opacity=".75" hidden/><circle id="tipdot" fill="#fff" fill-opacity=".92" stroke="#0B1626" hidden/>
     <text class="tip" id="tip"></text>`;
   const loc = e => { const b = svg.getBoundingClientRect(); return [VB[0] + (e.clientX - b.left) / b.width * VB[2], VB[1] + (e.clientY - b.top) / b.height * VB[3]]; };
   let drag = null;
-  svg.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, cen: cen ? cen.slice() : null, moved: false, type: e.pointerType}; tipAt = loc(e); drawTip(); });
+  svg.addEventListener("pointerdown", e => { drag = {x: e.clientX, y: e.clientY, cen: cen ? cen.slice() : null, moved: false, type: e.pointerType}; tipTouch = e.pointerType !== "mouse"; clearTimeout(tipTimer); tipAt = loc(e); drawTip(); });
   svg.addEventListener("pointermove", e => {
     if (drag && zoom > 1 && drag.cen) {
       const b = svg.getBoundingClientRect(), k = VB[2] / b.width;
@@ -1264,7 +1268,8 @@ function buildMap() {
         if (i >= 0 && i < ORDER.length) { tipAt = null; setTab(ORDER[i]); }
       }
     }
-    if (drag && drag.type !== "mouse") { tipAt = null; setTimeout(drawTip, 1200); }
+    // after a tap the reading stays up for a few seconds, drawn clear of the finger
+    if (drag && drag.type !== "mouse") { clearTimeout(tipTimer); tipTimer = setTimeout(() => { tipAt = null; drawTip(); }, 5000); }
     drag = null;
   };
   svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
@@ -1275,7 +1280,7 @@ function buildMap() {
   $("tslider").oninput = e => { stopPlay(); const G = DATA.grid.times; selT = Math.round(lerp(G[0], G[G.length-1], e.target.value / 100) / 1800) * 1800; renderSel(); };
   $("play").onclick = () => playing ? stopPlay() : startPlay();
 }
-let playing = null;
+let playing = null, tipTouch = false, tipTimer = 0;
 function stopPlay() { if (playing) { clearInterval(playing); playing = null; $("play").innerHTML = ico("play"); $("play").setAttribute("aria-label", "Play the forecast"); } }
 function startPlay() {
   const G = DATA.grid.times, end = G[G.length-1];
@@ -1290,10 +1295,20 @@ function valAt(lon, lat) {
   return lerp(lerp(q(r0, c0), q(r0, c0 + 1), u), lerp(q(r0 + 1, c0), q(r0 + 1, c0 + 1), u), v);
 }
 function drawTip() {
-  const t = $("tip"), L = LAYERS[tab]; if (!t) return;
-  if (!tipAt || !L.key || !FIELD) { t.textContent = ""; return; }
-  const v = valAt(MW + tipAt[0] / (KX * SC), MN - tipAt[1] / SC), right = tipAt[0] > VB[0] + VB[2] * .6;
-  t.setAttribute("x", tipAt[0] + (right ? -16 : 16) / zoom); t.setAttribute("y", tipAt[1] - 14 / zoom); t.setAttribute("text-anchor", right ? "end" : "start");
+  const t = $("tip"), d = $("tipdot"), ln = $("tipln"), L = LAYERS[tab]; if (!t) return;
+  const off = () => { d.setAttribute("hidden", ""); ln.setAttribute("hidden", ""); };
+  if (!tipAt || !L.key || !FIELD) { t.textContent = ""; off(); return; }
+  const v = valAt(MW + tipAt[0] / (KX * SC), MN - tipAt[1] / SC), k = VB[2] / ($("map").getBoundingClientRect().width || VB[2]);
+  if (tipTouch) {                       // finger: mark the spot and put the words well above it, where the hand does not cover them
+    const up = tipAt[1] - 84 * k > VB[1] + 34 * k, ty = tipAt[1] + (up ? -84 : 104) * k, tx = clamp(tipAt[0], VB[0] + 118 * k, VB[0] + VB[2] - 118 * k);
+    t.setAttribute("x", tx); t.setAttribute("y", ty); t.setAttribute("text-anchor", "middle"); t.style.fontSize = 19 * k + "px"; t.style.strokeWidth = 5 * k + "px";
+    d.removeAttribute("hidden"); d.setAttribute("cx", tipAt[0]); d.setAttribute("cy", tipAt[1]); d.setAttribute("r", 7 * k); d.setAttribute("stroke-width", 2.5 * k);
+    ln.removeAttribute("hidden"); ln.setAttribute("stroke-width", 1.6 * k);
+    ln.setAttribute("x1", tipAt[0]); ln.setAttribute("y1", tipAt[1] + (up ? -9 : 9) * k); ln.setAttribute("x2", tx); ln.setAttribute("y2", ty + (up ? 9 : -24) * k);
+  } else {
+    const right = tipAt[0] > VB[0] + VB[2] * .6; off(); t.style.fontSize = ""; t.style.strokeWidth = "";
+    t.setAttribute("x", tipAt[0] + (right ? -16 : 16) / zoom); t.setAttribute("y", tipAt[1] - 14 / zoom); t.setAttribute("text-anchor", right ? "end" : "start");
+  }
   t.textContent = L.tip(v);
 }
 const cv = document.createElement("canvas"); cv.width = 126; cv.height = 84;
