@@ -716,39 +716,41 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--amb);
   @keyframes reveal{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
   .two.reveal{animation:reveal .38s var(--ease)}
 }
-/* Now and next stop, first thing on the page */
-.dest{margin-top:24px;border-radius:28px;padding:20px 24px 24px;background:var(--glass);box-shadow:var(--edge)}
-.dest .day{display:inline-flex;align-items:center;gap:9px;font:500 14.5px/1 var(--body);color:var(--ink2);margin:0 0 18px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--track)}
+/* Now and next stop: two colour-coded cards, first thing on the page */
+.dest{margin-top:22px}
+.dest .day{display:inline-flex;align-items:center;gap:9px;font:500 14.5px/1 var(--body);color:var(--ink2);margin:0 0 14px;padding:5px 14px 5px 5px;border-radius:999px;background:var(--glass);box-shadow:var(--edge)}
 .dest .day b{font-weight:700;color:var(--wash);background:var(--navy);padding:6px 11px;border-radius:999px}
-.leg{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.5fr) minmax(0,1fr);gap:0 28px;align-items:center}
-.stop{min-width:0}
-.tag{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--body);padding:6px 11px;border-radius:999px;margin-bottom:10px;background:var(--track);color:var(--ink2)}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.stop{min-width:0;border-radius:28px;padding:20px 24px 22px;box-shadow:var(--edge)}
+.stop.now{background:linear-gradient(160deg,#E9F7EE,#DDF1E5)}
+.stop.next{background:linear-gradient(160deg,#FFF1E4,#FDE6D3)}
+html[data-theme=dark] .stop.now{background:linear-gradient(160deg,rgba(47,179,107,.22),rgba(47,179,107,.12))}
+html[data-theme=dark] .stop.next{background:linear-gradient(160deg,rgba(249,122,31,.24),rgba(249,122,31,.12))}
+.tag{display:inline-flex;align-items:center;gap:7px;font:700 13.5px/1 var(--body);padding:6px 11px;border-radius:999px;margin-bottom:12px}
+.now .tag{background:rgba(47,179,107,.2);color:#17603B}
 .now .tag i{width:8px;height:8px;border-radius:50%;background:#2FB36B}
-.next .tag{background:rgba(249,122,31,.15);color:var(--orange-ink)}
+.next .tag{background:rgba(249,122,31,.2);color:var(--orange-ink)}
+html[data-theme=dark] .now .tag{color:#8BE3B0}
 .stop h1,.stop h2{font-size:clamp(24px,2.7vw,38px);line-height:1.08;letter-spacing:-.035em;margin:0;color:var(--ink)}
-.stop p{font-size:15.5px;line-height:1.35;color:var(--ink2);margin:8px 0 0}
+.stop p{font-size:15.5px;line-height:1.35;color:var(--ink2);margin:9px 0 0}
 .stop p i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
-.hop{display:flex;align-items:center;min-width:0;color:var(--muted)}
-.hop::before,.hop .ln::before{content:"";flex:1;height:2px;border-radius:2px;background:currentColor;opacity:.45}
-.hop em{flex:none;font-style:normal;font-size:14.5px;font-weight:600;line-height:1;white-space:nowrap;color:var(--ink);padding:9px 14px;border-radius:999px;background:var(--lens);box-shadow:var(--lens-shadow)}
-.hop em:empty{display:none}
-.hop .ln{flex:1;display:flex;align-items:center}
-.hop .ln svg{width:14px;height:14px;margin-left:-9px;flex:none}
+.stop .chip{display:inline-block;margin-top:12px;font:600 14.5px/1 var(--body);color:var(--ink);padding:8px 13px;border-radius:999px;background:var(--lens);box-shadow:var(--lens-shadow)}
+.stop .chip:empty{display:none}
+.facts em{white-space:normal;overflow:visible}
+.hero h2{font-size:clamp(26px,2.6vw,36px);line-height:1.08;letter-spacing:-.035em;margin:0 0 18px}
+.mapwrap{margin-top:20px}
+.mbtn[hidden]{display:none}
 @media (max-width:760px){
-  .dest{padding:18px 18px 20px;border-radius:24px;margin-top:16px}
-  .dest .day{margin-bottom:16px}
-  .leg{grid-template-columns:1fr;gap:0}
+  .dest{margin-top:16px}
+  .leg{grid-template-columns:1fr;gap:12px}
+  .stop{padding:16px 18px 18px;border-radius:24px}
   .stop h1,.stop h2{font-size:27px}
-  .hop{margin:14px 0 14px}
-  .hop::before,.hop .ln::before{display:none}
-  .hop .ln svg{transform:rotate(90deg);margin-left:8px}
-
   .hero h2{font-size:26px;margin-bottom:14px}
   .mapwrap{margin-top:16px}
 }
 @media (max-width:760px), (pointer:coarse){
-  .dest{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.55),0 6px 16px -10px rgba(20,45,95,.35)}
-  html[data-theme=dark] .dest{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.7)}
+  .stop,.dest .day{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.55),0 6px 16px -10px rgba(20,45,95,.35)}
+  html[data-theme=dark] .stop,html[data-theme=dark] .dest .day{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.7)}
 }
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
@@ -783,8 +785,7 @@ document.documentElement.setAttribute("data-mode",m)})();
     <p class="day" id="dayline"></p>
     <div class="leg">
       <div class="stop now"><span class="tag"><i></i>Now</span><h1 id="nowname"></h1><p id="nowsub"></p></div>
-      <div class="hop" aria-hidden="true"><em id="hoptxt"></em><span class="ln"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l6 5-6 5"/></svg></span></div>
-      <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p></div>
+      <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p><span class="chip" id="hoptxt"></span></div>
     </div>
   </section>
 
@@ -896,6 +897,7 @@ const whenWords = t => { const today = dayNum(nowS()), d = dayNum(t), p = partOf
   const name = DOWL[shipDate(t).getUTCDay()];
   if (p === "overnight") return `early ${name}`;
   return `${name} ${p}`; };
+const tc = s => s.replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
 const ago = s => { s = Math.max(0, s); if (s < 90) return "just now"; if (s < 5400) return Math.round(s / 60) + " min ago"; if (s < 129600) return Math.round(s / 3600) + " h ago"; return Math.round(s / 86400) + " days ago"; };
 
 /* ---------- units ---------- */
@@ -904,7 +906,7 @@ const U = {
   waveAlt: m => m == null ? "" : units === "us" ? `${m.toFixed(1)} m` : `${Math.round(m * 3.281)} ft`,
   wind: k => k == null ? "n/a" : units === "us" ? `${Math.round(k * 1.151)} mph` : `${Math.round(k * 1.852)} km/h`,
   temp: c => c == null ? "n/a" : units === "us" ? `${Math.round(c * 9 / 5 + 32)}°F` : `${Math.round(c)}°C`,
-  dist: n => units === "us" ? `${Math.round(n * 1.151)} miles` : `${Math.round(n * 1.852)} km`,
+  dist: n => units === "us" ? `${Math.round(n * 1.151)} Miles` : `${Math.round(n * 1.852)} km`,
   len: m => units === "us" ? `${Math.round(m * 3.281 / 10) * 10} ft` : `${Math.round(m)} m`,
 };
 
@@ -982,7 +984,7 @@ function renderIntro() {
   else if (S.phase === "antarctica") h = "Sheltered water right now.";
   else if (S.phase === "beagle") h = "Calm water in the Beagle Channel.";
   else h = "In port at Ushuaia.";
-  $("next24").innerHTML = cells.map((c, i) => `<div><span>${i === 0 ? "Now" : hourTxt(shipDate(Math.round(c.t / 3600) * 3600))}</span><i style="background:${LV[c.l].hex}"></i><b>${c.sh ? "calm" : U.wave(c.r.wave)}</b><em>${c.sh ? "shelter" : LV[c.l].k}</em></div>`).join("");
+  $("next24").innerHTML = cells.map((c, i) => `<div><span>${i === 0 ? "Now" : hourTxt(shipDate(Math.round(c.t / 3600) * 3600))}</span><i style="background:${LV[c.l].hex}"></i><b>${c.sh ? "Calm" : U.wave(c.r.wave)}</b><em>${c.sh ? "Shelter" : LV[c.l].k}</em></div>`).join("");
   $("headline").textContent = h;
   // where the ship is now, and the stop after it
   const R0 = Math.PI / 180, gc = (la, lo) => { const hv = Math.sin((la - S.lat) * R0 / 2) ** 2 + Math.cos(S.lat * R0) * Math.cos(la * R0) * Math.sin((lo - S.lon) * R0 / 2) ** 2; return 2 * 3440.065 * Math.asin(Math.sqrt(hv)); };
@@ -994,17 +996,17 @@ function renderIntro() {
   if (rd && !atRd) { nx = [rd.eta, rd.lat, rd.lon, rd.name]; src = "Reported by the ship."; }                 // the ship's own broadcast destination wins
   else { nx = S.eta_landfall && !atRd ? ahead[0] : ahead.find(n => n[0] > nowS() && n[3] !== nowName && (atRd || !cur || n[3] !== cur[3])); src = nx && (S.eta_landfall || nx[3] === "Ushuaia") ? "" : "Planned, may change."; }
   $("nowname").textContent = nowName;
-  $("nowsub").innerHTML = `<i style="background:${LV[lv].c}"></i>` + (sh ? "Sheltered water" : `${LV[lv].k} sea, ${U.wave(r.wave)} waves` + (trend ? `, ${ch.up ? "building" : "easing"} ${whenWords(ch.t)}` : ""));
+  $("nowsub").innerHTML = `<i style="background:${LV[lv].c}"></i>` + (sh ? "Sheltered Water" : `${LV[lv].k} Sea, ${U.wave(r.wave)} Waves` + (trend ? `, ${ch.up ? "building" : "easing"} ${whenWords(ch.t)}` : ""));
   if (nx) {
     const dnm = nx[1] == null ? null : gc(nx[1], nx[2]), left = nx[0] == null ? null : nx[0] - nowS(), sd = left == null ? null : shipDate(nx[0]);
     $("destname").textContent = nx[3];
     $("destsub").textContent = (sd ? `Arrives ${DOW[sd.getUTCDay()]} ${sd.getUTCDate()} Dec, ${hr(nx[0])} ship time. ` : "") + src;
-    $("hoptxt").textContent = [left == null ? "" : left < 1800 ? "arriving now" : left < 5400 ? "about an hour" : left < 172800 ? `${Math.round(left / 3600)} hours` : `${Math.round(left / 86400)} days`, dnm == null ? "" : U.dist(dnm)].filter(Boolean).join(", ");
+    $("hoptxt").textContent = [left == null ? "" : left < 1800 ? "Arriving Now" : left < 5400 ? "About an Hour" : left < 172800 ? `${Math.round(left / 3600)} Hours` : `${Math.round(left / 86400)} Days`, dnm == null ? "" : U.dist(dnm)].filter(Boolean).join(", ");
   } else { $("destname").textContent = "Voyage complete"; $("destsub").textContent = ""; $("hoptxt").textContent = ""; }
   const f = [];
-  f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "sheltered water" : LV[lv].k]);
-  f.push(["Wind", U.wind(r.wind), `gusts ${U.wind(r.gust)}`]);
-  f.push(["Air", U.temp(r.temp), `feels ${U.temp(r.feels)}`]);
+  f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "Sheltered Water" : LV[lv].k]);
+  f.push(["Wind", U.wind(r.wind), `Gusts ${U.wind(r.gust)}`]);
+  f.push(["Air", U.temp(r.temp), `Feels ${U.temp(r.feels)}`]);
   f.push(["Speed", `${S.speed_used_kn} kn`, U.wind(S.speed_used_kn)]);
   $("facts").innerHTML = f.map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
   const tips = sh ? ["Decks are steady. Dress for wind chill.", "Landings depend on the wind more than the waves."]
@@ -1331,9 +1333,9 @@ function renderMap() {
     $("shipinfo").innerHTML = [
       ["Position", `${ll(S.lat, "S", "N")}, ${ll(S.lon, "W", "E")}`],
       ["Speed", `${S.speed_used_kn} kn (${U.wind(S.speed_used_kn)})`],
-      ["Heading", `${compass(hd)}, ${Math.round(hd)}°`],
+      ["Heading", `${tc(compass(hd))}, ${Math.round(hd)}°`],
       ["Sailed", `${S.sailed_nm} nm (${U.dist(S.sailed_nm)})`],
-      ["Last report", ago(nowS() - fixT())],
+      ["Last Report", tc(ago(nowS() - fixT()))],
     ].map(x => `<div><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join("") + `<a href="https://www.cruisemapper.com/?imo=6901907" rel="noopener">Open CruiseMapper</a>`;
     $("ghost").setAttribute("hidden", ""); $("tip").textContent = "";
   }
