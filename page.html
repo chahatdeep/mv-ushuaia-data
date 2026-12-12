@@ -716,6 +716,32 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--amb);
   @keyframes reveal{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
   .two.reveal{animation:reveal .38s var(--ease)}
 }
+/* Next stop card, first thing on the page */
+.dest{margin-top:24px;border-radius:28px;padding:20px 24px 22px;background:var(--glass);box-shadow:var(--edge);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 0;align-items:end}
+.dest .day{font:600 15px/1.2 var(--body);color:var(--orange-ink);margin:0 0 12px}
+.dest span{display:block;font-size:14.5px;color:var(--muted);line-height:1.2;margin-bottom:5px}
+.dest h1{font-size:clamp(28px,3.2vw,44px);line-height:1.05;letter-spacing:-.035em;margin:0}
+.dest b{display:block;font:600 clamp(20px,1.9vw,26px)/1.15 var(--head);color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
+.dest em{display:block;font-style:normal;font-size:15px;line-height:1.25;color:var(--ink2);margin-top:4px;white-space:nowrap}
+.dest b i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.dest .deta,.dest .dsea{padding:2px 0 2px 28px;margin-left:28px;border-left:1px solid var(--track)}
+.hero h2{font-size:clamp(26px,2.6vw,36px);line-height:1.08;letter-spacing:-.035em;margin:0 0 18px}
+.mapwrap{margin-top:20px}
+.mbtn[hidden]{display:none}
+@media (max-width:760px){
+  .dest{grid-template-columns:1fr 1fr;align-items:start;gap:16px 0;padding:18px 18px 18px;border-radius:24px;margin-top:16px}
+  .dest .dmain{grid-column:1/-1}
+  .dest h1{font-size:30px}
+  .dest .deta{padding-left:0;margin-left:0;border-left:0}
+  .dest .dsea{padding-left:16px;margin-left:0}
+  .dest b{font-size:20px}.dest em{white-space:normal}
+  .hero h2{font-size:26px;margin-bottom:14px}
+  .mapwrap{margin-top:16px}
+}
+@media (max-width:760px), (pointer:coarse){
+  .dest{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.55),0 6px 16px -10px rgba(20,45,95,.35)}
+  html[data-theme=dark] .dest{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.7)}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -745,13 +771,10 @@ document.documentElement.setAttribute("data-mode",m)})();
 
 <main class="wrap">
   <div class="warn" id="warn" hidden></div>
-  <section class="top">
-    <div class="hero">
-      <p class="day" id="dayline"></p>
-      <h1 id="headline"></h1>
-      <div class="facts" id="facts"></div>
-    </div>
-    <div class="next24"><h3>Next 24 hours</h3><div class="n24" id="next24"></div></div>
+  <section class="dest" aria-label="Next stop">
+    <div class="dmain"><p class="day" id="dayline"></p><span id="destlbl">Next stop</span><h1 id="destname"></h1></div>
+    <div class="deta"><span id="destetal"></span><b id="desteta"></b><em id="destsub"></em></div>
+    <div class="dsea"><span>Sea right now</span><b id="destsea"></b><em id="destseasub"></em></div>
   </section>
 
   <section class="mapwrap">
@@ -779,6 +802,14 @@ document.documentElement.setAttribute("data-mode",m)})();
     </div>
     <iframe id="live" hidden title="Live map" loading="eager" referrerpolicy="no-referrer" allowfullscreen></iframe>
     <div class="noterow"><button class="btn" id="backmap" hidden>Back to our map</button><p class="mapnote" id="mapnote"></p></div>
+  </section>
+
+  <section class="top">
+    <div class="hero">
+      <h2 id="headline"></h2>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div class="next24"><h3>Next 24 hours</h3><div class="n24" id="next24"></div></div>
   </section>
 
   <section class="two">
@@ -942,12 +973,28 @@ function renderIntro() {
   else h = "In port at Ushuaia.";
   $("next24").innerHTML = cells.map((c, i) => `<div><span>${i === 0 ? "Now" : hourTxt(shipDate(Math.round(c.t / 3600) * 3600))}</span><i style="background:${LV[c.l].hex}"></i><b>${c.sh ? "calm" : U.wave(c.r.wave)}</b><em>${c.sh ? "shelter" : LV[c.l].k}</em></div>`).join("");
   $("headline").textContent = h;
+  // next stop: the first place ahead that is not where the ship already is
+  const cur = DATA.plan.filter(p => p[0] <= nowS()).pop(), ahead = DATA.route.slice(1).filter(n => !/Beagle/.test(n[3]));
+  const nx = ahead.find(n => S.eta_landfall || (n[0] > nowS() && (!cur || n[3] !== cur[3])));
+  if (nx) {
+    const R0 = Math.PI / 180, hv = Math.sin((nx[1] - S.lat) * R0 / 2) ** 2 + Math.cos(S.lat * R0) * Math.cos(nx[1] * R0) * Math.sin((nx[2] - S.lon) * R0 / 2) ** 2, dnm = 2 * 3440.065 * Math.asin(Math.sqrt(hv));
+    const left = nx[0] - nowS(), est = S.eta_landfall && nx[0] === S.eta_landfall, sd = shipDate(nx[0]);
+    $("destlbl").textContent = est || nx[3] === "Ushuaia" ? "Next stop" : "Next stop (planned)";
+    $("destname").textContent = nx[3];
+    $("destetal").textContent = "Arrival, ship time";
+    $("desteta").textContent = `${DOW[sd.getUTCDay()]} ${sd.getUTCDate()} Dec, ${hr(nx[0])}`;
+    $("destsub").textContent = (left < 1800 ? "arriving now" : left < 5400 ? "in about an hour" : left < 172800 ? `in ${Math.round(left / 3600)} hours` : `in ${Math.round(left / 86400)} days`) + `, ${U.dist(dnm)} to go`;
+  } else {
+    $("destlbl").textContent = "Voyage"; $("destname").textContent = "Back in Ushuaia";
+    $("destetal").textContent = "Arrived"; $("desteta").textContent = "19 Dec"; $("destsub").textContent = "";
+  }
+  $("destsea").innerHTML = `<i style="background:${LV[lv].c}"></i>${sh ? "Sheltered" : LV[lv].k}`;
+  $("destseasub").textContent = sh ? "calm water" : `${U.wave(r.wave)} waves` + (trend ? `, ${ch.up ? "building" : "easing"} ${whenWords(ch.t)}` : "");
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "sheltered water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `gusts ${U.wind(r.gust)}`]);
   f.push(["Air", U.temp(r.temp), `feels ${U.temp(r.feels)}`]);
-  if (S.eta_landfall && S.to_landfall_nm != null) f.push(["Antarctica", `${DOW[shipDate(eta).getUTCDay()]} ${hr(eta)}`, `${units === "us" ? Math.round(S.to_landfall_nm * 1.151) + " mi" : Math.round(S.to_landfall_nm * 1.852) + " km"} to go`]);
-  else f.push(["Speed", `${S.speed_used_kn} kn`, U.wind(S.speed_used_kn)]);
+  f.push(["Speed", `${S.speed_used_kn} kn`, U.wind(S.speed_used_kn)]);
   $("facts").innerHTML = f.map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
   const tips = sh ? ["Decks are steady. Dress for wind chill.", "Landings depend on the wind more than the waves."]
     : lv >= 3 ? ["Stay seated or lying down when you can.", "Keep one hand for the ship at all times.", "Mid-ship and lower decks move the least."]
@@ -1065,12 +1112,12 @@ const LAYERS = {
     legend:() => chip(RAINST[0][1], "Dry", "") + chip(RAINST[2][1], "Light", "") + chip(RAINST[3][1], "Steady", "") + chip(RAINST[4][1], "Heavy", ""), note:"Rain and snow forecast."},
   temp: {n:"Temp", ic:"temp", key:"temp", stops:TEMPST, windy:["temp","ecmwf"], tip:v => U.temp(v),
     legend:() => [-9, -4, 0, 4, 8].map((c, i) => chip(TEMPST[i + 1][1], U.temp(c), "")).join(""), note:"Air temperature forecast."},
-  ship: {n:"Ship", ic:"ship", note:"The ship's real track from CruiseMapper, with where it was at noon each day. The thin grey line is its previous voyage."},
+  ship: {n:"Ship", ic:"ship", note:"The ship's real track from CruiseMapper, with where it was at noon each day. The thin grey line is its previous voyage. Tap Waves, Wind or another layer to add the forecast."},
 };
-const ORDER = Object.keys(LAYERS);
-let tab = "waves", embed = false, liveKey = "";
+const ORDER = ["ship", "waves", "wind", "gust", "rain", "temp"];
+let tab = "ship", embed = false, liveKey = "";
 function buildTabs() {
-  $("tabs").innerHTML = '<span class="tabpill" id="tabpill"></span>' + ORDER.map((k, i) => `${i === ORDER.length - 1 ? '<span class="gap"></span>' : ""}<button data-k="${k}">${ico(LAYERS[k].ic)}<span>${LAYERS[k].n}</span></button>`).join("");
+  $("tabs").innerHTML = '<span class="tabpill" id="tabpill"></span>' + ORDER.map((k, i) => `<button data-k="${k}">${ico(LAYERS[k].ic)}<span>${LAYERS[k].n}</span></button>`).join("");
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => setTab(b.dataset.k));
   $("towindy").innerHTML = ico("live"); $("zin").innerHTML = ico("plus"); $("zout").innerHTML = ico("minus"); $("play").innerHTML = ico("play");
   $("towindy").onclick = () => { embed = true; renderTabs(1); };
