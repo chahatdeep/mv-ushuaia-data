@@ -761,6 +761,8 @@ html[data-theme=dark] .now .tag{color:#8BE3B0}
   -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
 html[data-theme=dark] .bar::before{background:linear-gradient(rgba(10,16,30,.72),rgba(10,16,30,0))}
 @media (max-width:760px), (pointer:coarse){.bar .wrap{background:#F9FBFE}html[data-theme=dark] .bar .wrap{background:#161F32}}
+/* map controls sit under the map at every width, so they never cover its southern edge */
+.mapctl{position:static;margin:6px 0 0;box-shadow:none;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
