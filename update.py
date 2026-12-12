@@ -306,7 +306,7 @@ def sample(fc, var, ti, lat, lon, circular=False, nearest=False):
 
 
 # ---------------------------------------------------------------- plan
-def build_future(now, ship, speed):
+def build_future(now, ship, speed, dest=None):
     """Nodes (time, lat, lon, name, phase) from the ship's real position onward."""
     here = (ship["lat"], ship["lon"])
     plan = [list(p) for p in PLAN]
@@ -319,6 +319,12 @@ def build_future(now, ship, speed):
         plan = [p for i, p in enumerate(plan) if i >= LANDFALL_IDX or p[0] > now]
         plan = [p for p in plan if p[0] >= eta or plan.index(p) < 1] if False else plan
     nxt = [p for p in plan if p[0] > now + timedelta(minutes=20)]
+    # the ship says where it is going: aim the route there instead of at the assumed stop
+    if dest and dest.get("lat") is not None and nxt and nm((dest["lat"], dest["lon"]), nxt[0][1:3]) < 250:
+        t = datetime.fromtimestamp(dest["eta"], UTC)
+        first = [max(t, now + timedelta(minutes=5)), dest["lat"], dest["lon"], dest["name"], nxt[0][4]]
+        hold = [[nxt[0][0], dest["lat"], dest["lon"], dest["name"], nxt[0][4]]] if nxt[0][0] > first[0] + timedelta(minutes=30) else []
+        nxt = [first] + hold + [p for p in nxt[1:] if p[0] > first[0] + timedelta(minutes=30)]
     # phase now = phase following the last node already passed
     passed = [p for p in PLAN if p[0] <= now]
     phase_now = passed[-1][4] if passed else "port"
@@ -394,8 +400,8 @@ def main():
         speed = avg if avg and 6 <= avg <= 16 else 11.5
     ship["speed_avg_kn"] = round(avg, 1) if avg else None
 
-    nodes, eta, phase_now = build_future(fix_time, ship, speed)
     ship["dest"] = reported_dest(ship, fix_time, speed)
+    nodes, eta, phase_now = build_future(fix_time, ship, speed, ship["dest"])
     fc = fetch_forecast(now)
     times = [datetime.fromisoformat(t).replace(tzinfo=UTC) for t in fc["times"]]
     depart = PLAN[0][0]
