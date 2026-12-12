@@ -807,6 +807,22 @@ button.day:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
   .modeseg{display:flex}
   .modeseg button{flex:1}
 }
+/* Ship | Chicago: a pill that slides, like Basic | Advanced */
+.tz{position:relative;isolation:isolate}
+.tzpill{position:absolute;left:0;top:2px;bottom:2px;width:0;border-radius:999px;background:var(--lens);box-shadow:var(--lens-shadow);z-index:0;pointer-events:none}
+.tz i{position:relative;z-index:1}
+.tz i.on{background:none;box-shadow:none;color:var(--ink)}
+#clk{display:inline-block}
+@media (prefers-reduced-motion:no-preference){
+  .tzpill{transition:transform .36s cubic-bezier(.3,1.25,.4,1),width .3s var(--ease)}
+  .tz i{transition:color .2s}
+  @keyframes clkflip{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  #clk.flip{animation:clkflip .32s var(--ease)}
+  button.day:active .tzpill{filter:brightness(.97)}
+}
+/* light / dark switch: the page is revealed in a growing circle (see the click handler) */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){z-index:2}::view-transition-old(root){z-index:1}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -1073,13 +1089,22 @@ function renderIntro() {
 
 /* ---------- clock pill: ship time, or Chicago time and date on tap ---------- */
 let clock = "ship"; try { if (localStorage.getItem("mvu-clock") === "chi") clock = "chi"; } catch (e) {}
-function renderClock() {
+function renderClock(anim) {
   const el = $("shiptime"), d = new Date(nowS() * 1000), f = o => new Intl.DateTimeFormat("en-US", {timeZone: "America/Chicago", ...o}).format(d);
+  if (!el.firstChild) el.innerHTML = '<b id="clk"></b><span class="tz"><span class="tzpill" id="tzpill"></span><i>Ship</i><i>Chicago</i></span>';
   const sd = shipDate(nowS()), sh12 = `${sd.getUTCHours() % 12 || 12}:${String(sd.getUTCMinutes()).padStart(2, "0")} ${sd.getUTCHours() < 12 ? "am" : "pm"}`;
   const chi = clock === "chi", ct = f({hour: "numeric", minute: "2-digit"}).toLowerCase();
   const tm = chi ? `<span class="dl">${f({weekday: "short"})} ${f({day: "numeric"})} ${f({month: "short"})}, </span><span class="ds">${f({weekday: "short"})} </span>${ct}` : sh12;
-  el.innerHTML = `<b>${tm}</b><span class="tz"><i class="${chi ? "" : "on"}">Ship</i><i class="${chi ? "on" : ""}">Chicago</i></span>`; el.parentNode.classList.toggle("chi", chi);
-  el.setAttribute("aria-label", clock === "chi" ? "Showing Chicago time and date. Tap for ship time." : "Showing ship time. Tap for Chicago time and date.");
+  const b = $("clk"), is = el.querySelectorAll(".tz i"), on = is[chi ? 1 : 0], pill = $("tzpill");
+  if (b.innerHTML !== tm) b.innerHTML = tm;
+  if (anim) { b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); }
+  is[0].classList.toggle("on", !chi); is[1].classList.toggle("on", chi);
+  el.parentNode.classList.toggle("chi", chi);
+  const first = !pill.dataset.ready;                  // first placement jumps into place, later moves slide
+  if (first) pill.style.transition = "none";
+  pill.style.width = on.offsetWidth + "px"; pill.style.transform = `translateX(${on.offsetLeft}px)`;
+  if (first && on.offsetWidth) { void pill.offsetWidth; pill.style.transition = ""; pill.dataset.ready = "1"; }
+  el.setAttribute("aria-label", chi ? "Showing Chicago time and date. Tap for ship time." : "Showing ship time. Tap for Chicago time and date.");
 }
 
 /* ---------- freshness ---------- */
@@ -1562,10 +1587,19 @@ async function refresh() {
 }
 if (!DATA || !COAST) { document.querySelector("main").innerHTML = '<p style="padding:40px 0">The voyage data has not been generated yet. Run update.py.</p>'; return; }
 $("unitbtn").onclick = () => setUnits(units === "us" ? "si" : "us");
-$("shiptime").onclick = () => { clock = clock === "chi" ? "ship" : "chi"; try { localStorage.setItem("mvu-clock", clock); } catch (e) {} renderClock(); };
+$("shiptime").onclick = () => { clock = clock === "chi" ? "ship" : "chi"; try { localStorage.setItem("mvu-clock", clock); } catch (e) {} renderClock(true); };
+addEventListener("resize", () => renderClock());
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderClock());
 // one switch: tapping either half flips to the other view
 $("m-basic").onclick = $("m-adv").onclick = () => setMode(mode === "basic" ? "advanced" : "basic", true);
-$("themebtn").onclick = () => setTheme(theme === "dark" ? "light" : "dark", true);
+// light and dark: the new colours spread out in a circle from the button
+$("themebtn").onclick = () => {
+  const next = theme === "dark" ? "light" : "dark";
+  if (!document.startViewTransition || still.matches) { setTheme(next, true); return; }
+  const r0 = $("themebtn").getBoundingClientRect(), x = r0.left + r0.width / 2, y = r0.top + r0.height / 2, rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const vt = document.startViewTransition(() => setTheme(next, true));
+  vt.ready.then(() => document.documentElement.animate({clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`]}, {duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)"})).catch(() => {});
+};
 setTheme(theme, false); setUnits(units); setMode(mode, false);
 sceneKick();
 still.addEventListener("change", sceneKick);
