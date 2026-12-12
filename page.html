@@ -1091,7 +1091,7 @@ function renderIntro() {
     if (wx.wind_kn != null) w.push(`Wind ${U.wind(wx.wind_kn)}`);
     if (wx.gust_kn != null) w.push(`Gusts ${U.wind(wx.gust_kn)}`);
     if (wx.temp_c != null) w.push(U.temp(wx.temp_c));
-    if (wx.wave_m != null) w.push(`Waves ${U.wave(wx.wave_m)}`);
+    if (wx.wave_m != null) w.push(wx.wave_m < 0.15 ? "Almost No Waves" : `Waves ${U.wave(wx.wave_m)}`);
     if (wx.precip_mm != null) w.push(wx.precip_mm >= 0.1 ? "Rain or Snow" : "Dry");
     if (w.length) dl.push(`<span class="dline">Forecast then: ${esc(w.join(", "))}</span>`);
   }
