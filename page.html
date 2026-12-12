@@ -774,8 +774,6 @@ html[data-theme=dark] .bar::before{background:linear-gradient(rgba(10,16,30,.72)
   .dest .pills .day{font-size:12.5px;gap:6px;padding:4px 9px 4px 4px;white-space:nowrap}
   .dest .pills .day b{padding:6px 8px}
   .pills{flex-wrap:nowrap}
-  .pills.chi{flex-wrap:wrap}
-  .pills.chi #shiptime .dl{display:inline}.pills.chi #shiptime .ds{display:none}
   .tz i{padding:5px 6px}
   .dest .pills button.day{padding-right:4px;gap:5px}
   .dest .pills .day{gap:5px;padding-right:8px}
@@ -791,6 +789,15 @@ button.day{border:0;cursor:pointer;font-family:inherit;-webkit-tap-highlight-col
 button.day .ic{width:15px;height:15px;color:var(--muted);margin-left:-2px}
 button.day:active{filter:brightness(.96)}
 button.day:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+/* the two pills always share one row: day on the left, clock on the right */
+.pills{flex-wrap:nowrap}
+.pills #shiptime{margin-left:auto;white-space:nowrap}
+.pills #dayline{white-space:nowrap}
+@media (max-width:760px){
+  .pills.chi #dayline .dl,.pills.chi #dayline .ds{display:none}
+  .dest .pills.chi #dayline{padding-right:4px;gap:0}
+}
+@media (min-width:421px) and (max-width:640px){.pills.chi #shiptime .dl{display:inline}.pills.chi #shiptime .ds{display:none}}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
