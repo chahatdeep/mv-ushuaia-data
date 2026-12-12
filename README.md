@@ -27,7 +27,7 @@ A live page for the Kellogg Antarctica Trek (10 to 19 December 2026): where the 
 
 The open page also re-reads `data.json` every 5 minutes, so it stays current without a reload.
 
-The same code is also pushed to [`tracker-data`](https://github.com/kelloggantarcticatrek/tracker-data) and to [`chahatdeep/mv-ushuaia-data`](https://github.com/chahatdeep/mv-ushuaia-data). Each runs the same schedule and publishes its own copy of `data.json`. The page reads all three copies and uses the newest, so the site keeps updating if one repo's schedule stalls. The copy under the personal account exists because GitHub did not start scheduled runs for the newly created organisation.
+The same code is also pushed to [`tracker-data`](https://github.com/kelloggantarcticatrek/tracker-data) and to [`chahatdeep/mv-ushuaia-data`](https://github.com/chahatdeep/mv-ushuaia-data). Each runs the same schedule and publishes its own copy of `data.json`. The page reads all three copies and uses the newest, so the site keeps updating if one repo's schedule stalls. GitHub's scheduler did not start for any of these repos, so in `tracker-data` each run ends by waiting about nine minutes and then starting the next one itself. That hand-off step stops on its own after 20 December 2026 and should be removed once scheduled runs work.
 
 ## Files
 
