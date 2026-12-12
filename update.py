@@ -105,6 +105,59 @@ def load(path, default):
         return default
 
 
+# ---------------------------------------------------------------- destination
+# The ship broadcasts where it is heading as a short free-text name. Known landing sites, by a word in that name.
+SITES = [
+    ("MEDIALUNA", "Half Moon Island", -62.595, -59.900), ("HALFMOON", "Half Moon Island", -62.595, -59.900),
+    ("YANKEE", "Yankee Harbour", -62.530, -59.780), ("AITCHO", "Aitcho Islands", -62.400, -59.780),
+    ("BARRIENTOS", "Aitcho Islands", -62.400, -59.780), ("HANNAH", "Hannah Point", -62.650, -60.610),
+    ("WALKER", "Walker Bay", -62.640, -60.700), ("ELEPHANT", "Elephant Island", -61.100, -55.100),
+    ("TELEFON", "Telefon Bay, Deception Island", -62.930, -60.670), ("WHALERS", "Whalers Bay, Deception Island", -62.980, -60.560),
+    ("BALLENEROS", "Whalers Bay, Deception Island", -62.980, -60.560), ("PENDULUM", "Pendulum Cove, Deception Island", -62.940, -60.600),
+    ("DECEP", "Deception Island", -62.980, -60.560), ("MIKKELSEN", "Mikkelsen Harbour", -63.900, -60.780),
+    ("CIERVA", "Cierva Cove", -64.150, -60.950), ("PORTAL", "Portal Point", -64.500, -61.770),
+    ("FOYN", "Foyn Harbour", -64.540, -62.000), ("ENTERPRISE", "Enterprise Island", -64.540, -62.000),
+    ("WILHELMINA", "Wilhelmina Bay", -64.630, -62.170), ("GUILLERMINA", "Wilhelmina Bay", -64.630, -62.170),
+    ("ORNE", "Orne Harbour", -64.630, -62.550), ("CUVERVILLE", "Cuverville Island", -64.680, -62.630),
+    ("DANCO", "Danco Island", -64.730, -62.600), ("NEKO", "Neko Harbour", -64.840, -62.530),
+    ("PARADISE", "Paradise Bay", -64.890, -62.870), ("PARAISO", "Paradise Bay", -64.890, -62.870),
+    ("BROWNBLUFF", "Brown Bluff", -63.530, -56.870), ("BROWN", "Brown Station, Paradise Bay", -64.895, -62.870),
+    ("WATERBOAT", "Waterboat Point", -64.820, -62.860), ("VIDELA", "Waterboat Point", -64.820, -62.860),
+    ("LOCKROY", "Port Lockroy", -64.825, -63.490), ("JOUGLA", "Jougla Point", -64.830, -63.490),
+    ("DAMOY", "Damoy Point", -64.820, -63.510), ("DORIAN", "Dorian Bay", -64.820, -63.500),
+    ("MELCHIOR", "Melchior Islands", -64.320, -62.970), ("LEMAIRE", "Lemaire Channel", -65.080, -63.950),
+    ("PLENEAU", "Pleneau Island", -65.100, -64.050), ("PETERMANN", "Petermann Island", -65.170, -64.140),
+    ("VERNADSKY", "Vernadsky Station", -65.250, -64.260), ("GERLACHE", "Gerlache Strait", -64.500, -62.300),
+    ("ERRERA", "Errera Channel", -64.700, -62.600), ("NEUMAYER", "Neumayer Channel", -64.780, -63.400),
+    ("USHUAIA", "Ushuaia", -54.810, -68.300), ("USH", "Ushuaia", -54.810, -68.300),
+]
+
+
+def reported_dest(ship, now, speed):
+    """Where the ship says it is going: name, position when the place is known, and an arrival time."""
+    raw = (ship.get("destination") or "").strip()
+    key = re.sub(r"[^A-Z]", "", raw.upper())
+    if len(key) < 3:
+        return None
+    site = next((x for x in SITES if x[0] in key), None)
+    out = {"raw": raw, "name": site[1] if site else raw.title(), "lat": None, "lon": None, "eta": None, "est": False}
+    if site:
+        out["lat"], out["lon"] = site[2], site[3]
+        dist = nm((ship["lat"], ship["lon"]), site[2:4])
+        out["nm"] = round(dist, 1)
+        out["eta"] = int((now + timedelta(hours=dist / speed)).timestamp())
+        out["est"] = True
+    else:
+        m = re.match(r"([A-Za-z]+) (\d+), (\d+):(\d+)", ship.get("eta_reported") or "")
+        if m:
+            try:
+                t = datetime.strptime(f"{now.year} {m.group(1)} {m.group(2)} {m.group(3)}:{m.group(4)}", "%Y %B %d %H:%M").replace(tzinfo=UTC)
+                out["eta"] = int(t.timestamp())
+            except ValueError:
+                pass
+    return out
+
+
 # ---------------------------------------------------------------- ship
 def fetch_ship(now):
     page = get(f"https://www.cruisemapper.com/?imo={IMO}")
@@ -342,6 +395,7 @@ def main():
     ship["speed_avg_kn"] = round(avg, 1) if avg else None
 
     nodes, eta, phase_now = build_future(fix_time, ship, speed)
+    ship["dest"] = reported_dest(ship, fix_time, speed)
     fc = fetch_forecast(now)
     times = [datetime.fromisoformat(t).replace(tzinfo=UTC) for t in fc["times"]]
     depart = PLAN[0][0]

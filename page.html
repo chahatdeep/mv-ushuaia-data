@@ -975,15 +975,18 @@ function renderIntro() {
   $("headline").textContent = h;
   // next stop: the first place ahead that is not where the ship already is
   const cur = DATA.plan.filter(p => p[0] <= nowS()).pop(), ahead = DATA.route.slice(1).filter(n => !/Beagle/.test(n[3]));
-  const nx = ahead.find(n => S.eta_landfall || (n[0] > nowS() && (!cur || n[3] !== cur[3])));
+  // the ship's own broadcast destination wins; the assumed plan is only a fallback
+  const rd = S.dest && S.dest.name ? S.dest : null;
+  const nx = rd ? [rd.eta, rd.lat, rd.lon, rd.name] : ahead.find(n => S.eta_landfall || (n[0] > nowS() && (!cur || n[3] !== cur[3])));
   if (nx) {
-    const R0 = Math.PI / 180, hv = Math.sin((nx[1] - S.lat) * R0 / 2) ** 2 + Math.cos(S.lat * R0) * Math.cos(nx[1] * R0) * Math.sin((nx[2] - S.lon) * R0 / 2) ** 2, dnm = 2 * 3440.065 * Math.asin(Math.sqrt(hv));
-    const left = nx[0] - nowS(), est = S.eta_landfall && nx[0] === S.eta_landfall, sd = shipDate(nx[0]);
-    $("destlbl").textContent = est || nx[3] === "Ushuaia" ? "Next stop" : "Next stop (planned)";
+    const R0 = Math.PI / 180, hv = nx[1] == null ? null : Math.sin((nx[1] - S.lat) * R0 / 2) ** 2 + Math.cos(S.lat * R0) * Math.cos(nx[1] * R0) * Math.sin((nx[2] - S.lon) * R0 / 2) ** 2, dnm = hv == null ? null : 2 * 3440.065 * Math.asin(Math.sqrt(hv));
+    const left = nx[0] == null ? null : nx[0] - nowS(), sd = nx[0] == null ? null : shipDate(nx[0]);
+    const near = dnm != null && dnm < 1.5 && S.speed_used_kn < 4;
+    $("destlbl").textContent = rd ? "Next stop, as reported by the ship" : S.eta_landfall || nx[3] === "Ushuaia" ? "Next stop" : "Next stop (planned)";
     $("destname").textContent = nx[3];
-    $("destetal").textContent = "Arrival, ship time";
-    $("desteta").textContent = `${DOW[sd.getUTCDay()]} ${sd.getUTCDate()} Dec, ${hr(nx[0])}`;
-    $("destsub").textContent = (left < 1800 ? "arriving now" : left < 5400 ? "in about an hour" : left < 172800 ? `in ${Math.round(left / 3600)} hours` : `in ${Math.round(left / 86400)} days`) + `, ${U.dist(dnm)} to go`;
+    $("destetal").textContent = near ? "Status" : "Arrival, ship time";
+    $("desteta").textContent = near ? "Arrived" : sd ? `${DOW[sd.getUTCDay()]} ${sd.getUTCDate()} Dec, ${hr(nx[0])}` : "Not reported";
+    $("destsub").textContent = near ? "the ship is at this stop" : [left == null ? "" : left < 1800 ? "arriving now" : left < 5400 ? "in about an hour" : left < 172800 ? `in ${Math.round(left / 3600)} hours` : `in ${Math.round(left / 86400)} days`, dnm == null ? "" : `${U.dist(dnm)} to go`].filter(Boolean).join(", ");
   } else {
     $("destlbl").textContent = "Voyage"; $("destname").textContent = "Back in Ushuaia";
     $("destetal").textContent = "Arrived"; $("desteta").textContent = "19 Dec"; $("destsub").textContent = "";
