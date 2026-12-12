@@ -861,7 +861,7 @@ document.documentElement.setAttribute("data-mode",m)})();
 <main class="wrap">
   <div class="warn" id="warn" hidden></div>
   <section class="dest" aria-label="Where the ship is now and its next stop">
-    <div class="pills"><p class="day" id="dayline"></p><button class="day" id="shiptime" type="button"></button></div>
+    <div class="pills"><p class="day" id="dayline"></p><p class="day" id="shiptime"></p></div>
     <div class="leg">
       <div class="stop now"><span class="tag"><i></i>Now</span><h1 id="nowname"></h1><p id="nowsub"></p></div>
       <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p><span class="chip" id="hoptxt"></span></div>
@@ -1051,7 +1051,7 @@ function nextChange(t0) {
 function renderIntro() {
   const S = DATA.ship, t = curT(), r = at(t), lv = level(r), d = dayNum(nowS()), dn = clamp(d - 9, 1, 10);
   const day = DATA.days.find(x => x.d === d) || DATA.days[DATA.days.length-1];
-  $("dayline").innerHTML = `<b>Day ${dn} of 10</b><span class="dl">${DOWL[shipDate(nowS()).getUTCDay()]} ${shipDate(nowS()).getUTCDate()} December</span><span class="ds">${DOW[shipDate(nowS()).getUTCDay()]} ${shipDate(nowS()).getUTCDate()}</span>`;
+  $("dayline").innerHTML = `<b>Day ${dn} of 10</b><span class="dl">${DOWL[shipDate(nowS()).getUTCDay()]} ${shipDate(nowS()).getUTCDate()} December</span><span class="ds">${DOW[shipDate(nowS()).getUTCDay()]} ${shipDate(nowS()).getUTCDate()} Dec</span>`;
   let h, sub = "";
   const eta = S.eta_landfall, ch = nextChange(t), sh = sheltered(r) || sheltered(S);
   const trend = ch && !sh ? `Sea ${ch.up ? "builds" : "eases"} to ${LV[ch.l].k.toLowerCase()} ${whenWords(ch.t)}.` : "";
@@ -1094,24 +1094,10 @@ function renderIntro() {
   $("onboard").innerHTML = `<h3>Tips for this sea</h3><ul>${tips.map(x => `<li>${x}</li>`).join("")}</ul>` + (sh ? "" : `<p>${motionWords(r)}</p>`);
 }
 
-/* ---------- clock pill: ship time, or Chicago time and date on tap ---------- */
-let clock = "ship"; try { if (localStorage.getItem("mvu-clock") === "chi") clock = "chi"; } catch (e) {}
-function renderClock(anim) {
-  const el = $("shiptime"), d = new Date(nowS() * 1000), f = o => new Intl.DateTimeFormat("en-US", {timeZone: "America/Chicago", ...o}).format(d);
-  if (!el.firstChild) el.innerHTML = '<b id="clk"></b><span class="tz"><span class="tzpill" id="tzpill"></span><i>Ship</i><i>Chicago</i></span>';
-  const sd = shipDate(nowS()), sh12 = `${sd.getUTCHours() % 12 || 12}:${String(sd.getUTCMinutes()).padStart(2, "0")} ${sd.getUTCHours() < 12 ? "am" : "pm"}`;
-  const chi = clock === "chi", ct = f({hour: "numeric", minute: "2-digit"}).toLowerCase();
-  const tm = chi ? `<span class="dl">${f({weekday: "short"})} ${f({day: "numeric"})} ${f({month: "short"})}, </span><span class="ds">${f({weekday: "short"})} </span>${ct}` : sh12;
-  const b = $("clk"), is = el.querySelectorAll(".tz i"), on = is[chi ? 1 : 0], pill = $("tzpill");
-  if (b.innerHTML !== tm) b.innerHTML = tm;
-  if (anim) { b.classList.remove("flip"); void b.offsetWidth; b.classList.add("flip"); }
-  is[0].classList.toggle("on", !chi); is[1].classList.toggle("on", chi);
-  el.parentNode.classList.toggle("chi", chi);
-  const first = !pill.dataset.ready;                  // first placement jumps into place, later moves slide
-  if (first) pill.style.transition = "none";
-  pill.style.width = on.offsetWidth + "px"; pill.style.transform = `translateX(${on.offsetLeft}px)`;
-  if (first && on.offsetWidth) { void pill.offsetWidth; pill.style.transition = ""; pill.dataset.ready = "1"; }
-  el.setAttribute("aria-label", chi ? "Showing Chicago time and date. Tap for ship time." : "Showing ship time. Tap for Chicago time and date.");
+/* ---------- clock pill: ship time ---------- */
+function renderClock() {
+  const sd = shipDate(nowS());
+  $("shiptime").innerHTML = `<b>${sd.getUTCHours() % 12 || 12}:${String(sd.getUTCMinutes()).padStart(2, "0")} ${sd.getUTCHours() < 12 ? "am" : "pm"}</b>Ship Time`;
 }
 
 /* ---------- freshness ---------- */
@@ -1594,9 +1580,6 @@ async function refresh() {
 }
 if (!DATA || !COAST) { document.querySelector("main").innerHTML = '<p style="padding:40px 0">The voyage data has not been generated yet. Run update.py.</p>'; return; }
 $("unitbtn").onclick = () => setUnits(units === "us" ? "si" : "us");
-$("shiptime").onclick = () => { clock = clock === "chi" ? "ship" : "chi"; try { localStorage.setItem("mvu-clock", clock); } catch (e) {} renderClock(true); };
-addEventListener("resize", () => renderClock());
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => renderClock());
 // one switch: tapping either half flips to the other view
 $("m-basic").onclick = $("m-adv").onclick = () => setMode(mode === "basic" ? "advanced" : "basic", true);
 // light and dark: the new colours spread out in a circle from the button
