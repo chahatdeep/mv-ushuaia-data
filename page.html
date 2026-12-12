@@ -716,25 +716,34 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--amb);
   @keyframes reveal{from{opacity:.35;transform:translateY(14px)}to{opacity:1;transform:none}}
   .two.reveal{animation:reveal .38s var(--ease)}
 }
-/* Next stop card, first thing on the page */
-.dest{margin-top:24px;border-radius:28px;padding:20px 24px 22px;background:var(--glass);box-shadow:var(--edge);display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 0;align-items:end}
-.dest .day{font:600 15px/1.2 var(--body);color:var(--orange-ink);margin:0 0 12px}
-.dest span{display:block;font-size:14.5px;color:var(--muted);line-height:1.2;margin-bottom:5px}
-.dest h1{font-size:clamp(28px,3.2vw,44px);line-height:1.05;letter-spacing:-.035em;margin:0}
-.dest b{display:block;font:600 clamp(20px,1.9vw,26px)/1.15 var(--head);color:var(--ink);white-space:nowrap;letter-spacing:-.02em}
-.dest em{display:block;font-style:normal;font-size:15px;line-height:1.25;color:var(--ink2);margin-top:4px;white-space:nowrap}
-.dest b i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
-.dest .deta,.dest .dsea{padding:2px 0 2px 28px;margin-left:28px;border-left:1px solid var(--track)}
+/* Now and next stop, first thing on the page */
+.dest{margin-top:24px;border-radius:28px;padding:20px 24px 24px;background:var(--glass);box-shadow:var(--edge)}
+.dest .day{font:600 15px/1.2 var(--body);color:var(--orange-ink);margin:0 0 16px}
+.leg{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.5fr) minmax(0,1fr);gap:0 28px;align-items:center}
+.stop{min-width:0}
+.tag{display:inline-flex;align-items:center;gap:7px;font:600 13.5px/1 var(--body);padding:6px 11px;border-radius:999px;margin-bottom:10px;background:var(--track);color:var(--ink2)}
+.now .tag i{width:8px;height:8px;border-radius:50%;background:#2FB36B}
+.next .tag{background:rgba(249,122,31,.15);color:var(--orange-ink)}
+.stop h1,.stop h2{font-size:clamp(24px,2.7vw,38px);line-height:1.08;letter-spacing:-.035em;margin:0;color:var(--ink)}
+.stop p{font-size:15.5px;line-height:1.35;color:var(--ink2);margin:8px 0 0}
+.stop p i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px}
+.hop{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);min-width:0}
+.hop em{font-style:normal;font-size:14.5px;font-weight:600;white-space:nowrap;color:var(--ink2)}
+.hop .ln{display:flex;align-items:center;width:100%}
+.hop .ln::before{content:"";flex:1;height:2px;background:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 12px)}
+.hop .ln svg{width:14px;height:14px;margin-left:-2px;flex:none}
 .hero h2{font-size:clamp(26px,2.6vw,36px);line-height:1.08;letter-spacing:-.035em;margin:0 0 18px}
 .mapwrap{margin-top:20px}
 .mbtn[hidden]{display:none}
 @media (max-width:760px){
-  .dest{grid-template-columns:1fr 1fr;align-items:start;gap:16px 0;padding:18px 18px 18px;border-radius:24px;margin-top:16px}
-  .dest .dmain{grid-column:1/-1}
-  .dest h1{font-size:30px}
-  .dest .deta{padding-left:0;margin-left:0;border-left:0}
-  .dest .dsea{padding-left:16px;margin-left:0}
-  .dest b{font-size:20px}.dest em{white-space:normal}
+  .dest{padding:18px 18px 20px;border-radius:24px;margin-top:16px}
+  .dest .day{margin-bottom:14px}
+  .leg{grid-template-columns:1fr;gap:0}
+  .stop h1,.stop h2{font-size:27px}
+  .hop{flex-direction:row;gap:10px;margin:10px 0 12px 5px}
+  .hop .ln{order:-1;width:auto;height:30px;flex-direction:column}
+  .hop .ln::before{width:2px;height:auto;background:repeating-linear-gradient(180deg,currentColor 0 5px,transparent 5px 10px)}
+  .hop .ln svg{transform:rotate(90deg);margin:-2px 0 0}
   .hero h2{font-size:26px;margin-bottom:14px}
   .mapwrap{margin-top:16px}
 }
@@ -771,10 +780,13 @@ document.documentElement.setAttribute("data-mode",m)})();
 
 <main class="wrap">
   <div class="warn" id="warn" hidden></div>
-  <section class="dest" aria-label="Next stop">
-    <div class="dmain"><p class="day" id="dayline"></p><span id="destlbl">Next stop</span><h1 id="destname"></h1></div>
-    <div class="deta"><span id="destetal"></span><b id="desteta"></b><em id="destsub"></em></div>
-    <div class="dsea"><span>Sea right now</span><b id="destsea"></b><em id="destseasub"></em></div>
+  <section class="dest" aria-label="Where the ship is now and its next stop">
+    <p class="day" id="dayline"></p>
+    <div class="leg">
+      <div class="stop now"><span class="tag"><i></i>Now</span><h1 id="nowname"></h1><p id="nowsub"></p></div>
+      <div class="hop" aria-hidden="true"><em id="hoptxt"></em><span class="ln"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2l6 5-6 5"/></svg></span></div>
+      <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p></div>
+    </div>
   </section>
 
   <section class="top">
@@ -961,38 +973,35 @@ function renderIntro() {
   const day = DATA.days.find(x => x.d === d) || DATA.days[DATA.days.length-1];
   $("dayline").textContent = `Day ${dn} of 10, ${DOWL[shipDate(nowS()).getUTCDay()]} ${shipDate(nowS()).getUTCDate()} December`;
   let h, sub = "";
-  const eta = S.eta_landfall, ch = nextChange(t), sh = sheltered(r);
+  const eta = S.eta_landfall, ch = nextChange(t), sh = sheltered(r) || sheltered(S);
   const trend = ch && !sh ? `Sea ${ch.up ? "builds" : "eases"} to ${LV[ch.l].k.toLowerCase()} ${whenWords(ch.t)}.` : "";
   const hr = x => hourTxt(shipDate(Math.round(x / 3600) * 3600)), onDay = x => dayNum(x) === dayNum(nowS()) ? (shipDate(x).getUTCHours() >= 18 ? " tonight" : " today") : " on " + DOWL[shipDate(x).getUTCDay()];
   const open24 = [], cells = [];
   for (let k = 0; k < 8; k++) { const tt = t + k * 10800, rr = at(tt), l = level(rr), s2 = sheltered(rr); cells.push({t: tt, r: rr, l, sh: s2}); if (!s2) open24.push({t: tt, l}); }
   const maxL = open24.length ? Math.max(...open24.map(x => x.l)) : 0, firstRough = open24.find(x => x.l >= 2), calmAfter = open24.find((x, i) => i > 0 && x.l < 2 && open24[i - 1].l >= 2);
   if (S.phase === "drake_s" || S.phase === "drake_n") h = `${LV[lv].k} seas right now.`;
-  else if (S.phase === "antarctica") h = `Sheltered water. ${day.place}.`;
+  else if (S.phase === "antarctica") h = "Sheltered water right now.";
   else if (S.phase === "beagle") h = "Calm water in the Beagle Channel.";
   else h = "In port at Ushuaia.";
   $("next24").innerHTML = cells.map((c, i) => `<div><span>${i === 0 ? "Now" : hourTxt(shipDate(Math.round(c.t / 3600) * 3600))}</span><i style="background:${LV[c.l].hex}"></i><b>${c.sh ? "calm" : U.wave(c.r.wave)}</b><em>${c.sh ? "shelter" : LV[c.l].k}</em></div>`).join("");
   $("headline").textContent = h;
-  // next stop: the first place ahead that is not where the ship already is
+  // where the ship is now, and the stop after it
+  const R0 = Math.PI / 180, gc = (la, lo) => { const hv = Math.sin((la - S.lat) * R0 / 2) ** 2 + Math.cos(S.lat * R0) * Math.cos(la * R0) * Math.sin((lo - S.lon) * R0 / 2) ** 2; return 2 * 3440.065 * Math.asin(Math.sqrt(hv)); };
   const cur = DATA.plan.filter(p => p[0] <= nowS()).pop(), ahead = DATA.route.slice(1).filter(n => !/Beagle/.test(n[3]));
-  // the ship's own broadcast destination wins; the assumed plan is only a fallback
-  const rd = S.dest && S.dest.name ? S.dest : null;
-  const nx = rd ? [rd.eta, rd.lat, rd.lon, rd.name] : ahead.find(n => S.eta_landfall || (n[0] > nowS() && (!cur || n[3] !== cur[3])));
+  const rd = S.dest && S.dest.name ? S.dest : null, atRd = !!rd && rd.lat != null && gc(rd.lat, rd.lon) < 2.5;
+  const region = S.phase === "port" ? "Ushuaia" : S.phase === "beagle" ? "Beagle Channel" : S.phase === "antarctica" || S.lat < -62.1 ? (S.lat > -63.4 ? "South Shetland Islands" : "Antarctic Peninsula") : "Drake Passage";
+  const nowName = atRd ? rd.name : region;
+  let nx, src = "";
+  if (rd && !atRd) { nx = [rd.eta, rd.lat, rd.lon, rd.name]; src = "Reported by the ship."; }                 // the ship's own broadcast destination wins
+  else { nx = S.eta_landfall && !atRd ? ahead[0] : ahead.find(n => n[0] > nowS() && n[3] !== nowName && (atRd || !cur || n[3] !== cur[3])); src = nx && (S.eta_landfall || nx[3] === "Ushuaia") ? "" : "Planned, may change."; }
+  $("nowname").textContent = nowName;
+  $("nowsub").innerHTML = `<i style="background:${LV[lv].c}"></i>` + (sh ? "Sheltered water" : `${LV[lv].k} sea, ${U.wave(r.wave)} waves` + (trend ? `, ${ch.up ? "building" : "easing"} ${whenWords(ch.t)}` : ""));
   if (nx) {
-    const R0 = Math.PI / 180, hv = nx[1] == null ? null : Math.sin((nx[1] - S.lat) * R0 / 2) ** 2 + Math.cos(S.lat * R0) * Math.cos(nx[1] * R0) * Math.sin((nx[2] - S.lon) * R0 / 2) ** 2, dnm = hv == null ? null : 2 * 3440.065 * Math.asin(Math.sqrt(hv));
-    const left = nx[0] == null ? null : nx[0] - nowS(), sd = nx[0] == null ? null : shipDate(nx[0]);
-    const near = dnm != null && dnm < 1.5 && S.speed_used_kn < 4;
-    $("destlbl").textContent = rd ? "Next stop, as reported by the ship" : S.eta_landfall || nx[3] === "Ushuaia" ? "Next stop" : "Next stop (planned)";
+    const dnm = nx[1] == null ? null : gc(nx[1], nx[2]), left = nx[0] == null ? null : nx[0] - nowS(), sd = left == null ? null : shipDate(nx[0]);
     $("destname").textContent = nx[3];
-    $("destetal").textContent = near ? "Status" : "Arrival, ship time";
-    $("desteta").textContent = near ? "Arrived" : sd ? `${DOW[sd.getUTCDay()]} ${sd.getUTCDate()} Dec, ${hr(nx[0])}` : "Not reported";
-    $("destsub").textContent = near ? "the ship is at this stop" : [left == null ? "" : left < 1800 ? "arriving now" : left < 5400 ? "in about an hour" : left < 172800 ? `in ${Math.round(left / 3600)} hours` : `in ${Math.round(left / 86400)} days`, dnm == null ? "" : `${U.dist(dnm)} to go`].filter(Boolean).join(", ");
-  } else {
-    $("destlbl").textContent = "Voyage"; $("destname").textContent = "Back in Ushuaia";
-    $("destetal").textContent = "Arrived"; $("desteta").textContent = "19 Dec"; $("destsub").textContent = "";
-  }
-  $("destsea").innerHTML = `<i style="background:${LV[lv].c}"></i>${sh ? "Sheltered" : LV[lv].k}`;
-  $("destseasub").textContent = sh ? "calm water" : `${U.wave(r.wave)} waves` + (trend ? `, ${ch.up ? "building" : "easing"} ${whenWords(ch.t)}` : "");
+    $("destsub").textContent = (sd ? `Arrives ${DOW[sd.getUTCDay()]} ${sd.getUTCDate()} Dec, ${hr(nx[0])} ship time. ` : "") + src;
+    $("hoptxt").textContent = [left == null ? "" : left < 1800 ? "arriving now" : left < 5400 ? "about an hour" : left < 172800 ? `${Math.round(left / 3600)} hours` : `${Math.round(left / 86400)} days`, dnm == null ? "" : U.dist(dnm)].filter(Boolean).join(", ");
+  } else { $("destname").textContent = "Voyage complete"; $("destsub").textContent = ""; $("hoptxt").textContent = ""; }
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "sheltered water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `gusts ${U.wind(r.gust)}`]);
