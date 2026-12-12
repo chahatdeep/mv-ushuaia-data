@@ -753,6 +753,13 @@ html[data-theme=dark] .now .tag{color:#8BE3B0}
   .stop,.dest .day{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.55),0 6px 16px -10px rgba(20,45,95,.35)}
   html[data-theme=dark] .stop,html[data-theme=dark] .dest .day{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 6px 16px -10px rgba(0,0,0,.7)}
 }
+/* content that has scrolled up behind the pinned header is blurred and faded, so it never reads through */
+.bar::before{content:"";position:absolute;left:0;right:0;top:-24px;bottom:-16px;z-index:-1;pointer-events:none;
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  background:linear-gradient(var(--page-top,rgba(238,242,250,.72)),rgba(238,242,250,0));
+  -webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent)}
+html[data-theme=dark] .bar::before{background:linear-gradient(rgba(10,16,30,.72),rgba(10,16,30,0))}
+@media (max-width:760px), (pointer:coarse){.bar .wrap{background:#F9FBFE}html[data-theme=dark] .bar .wrap{background:#161F32}}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -1418,7 +1425,7 @@ function renderReadout(t, live) {
     <div><span>Ride</span><b><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${LV[lv].c};margin-right:6px"></i>${sh ? "Sheltered" : LV[lv].k}</b><em>${sh && lv ? "windy" : ""}</em></div>
     <div><span>${sh ? "Open-sea waves nearby" : "Waves"}</span><b>${U.wave(r.wave)}</b><em>${r.period ? `every ${Math.round(r.period)} s` : ""}</em></div>
     <div><span>Wind</span><b>${U.wind(r.wind)}</b><em>gusts ${U.wind(r.gust)}</em></div>
-    <div><span>Air</span><b>${U.temp(r.temp)}</b><em>feels ${U.temp(r.feels)}</em></div>
+    <div><span>Air</span><b>${U.temp(r.temp)}</b><em>Feels ${U.temp(r.feels)}</em></div>
     <button class="btn" id="tonow" ${live ? "hidden" : ""}>Back to now</button>`;
   const b = $("tonow"); if (b) b.onclick = () => { selT = null; renderSel(); };
 }
@@ -1430,10 +1437,10 @@ function renderDays() {
     const rows = DATA.along.filter(r => dayNum(r.t) === D.d), past = D.d < today, open = rows.filter(r => !sheltered(r)), isAnt = D.place.includes("Shetland") || D.place.includes("Peninsula");
     let tag = ["", past ? "Done" : "Later"], sub = past ? "" : "no forecast yet";
     if (rows.length) {
-      if (open.length >= 2) { const pk = open.reduce((a, r) => r.wave > a.wave ? r : a), lv = Math.max(...open.map(level)); tag = [LV[lv].hex, LV[lv].k]; sub = `to ${U.wave(pk.wave)}`; }
+      if (open.length >= 2) { const pk = open.reduce((a, r) => r.wave > a.wave ? r : a), lv = Math.max(...open.map(level)); tag = [LV[lv].hex, LV[lv].k]; sub = `To ${U.wave(pk.wave)}`; }
       else { const g = Math.max(...rows.filter(r => { const h = shipDate(r.t).getUTCHours(); return h >= 7 && h <= 20; }).map(r => r.gust ?? 0), 0);
         tag = !isAnt || g < 22 ? [LV[0].hex, "Calm"] : g < 32 ? [LV[2].hex, "Breezy"] : [LV[3].hex, "Windy"];
-        sub = isAnt ? `<u>feels </u>${U.temp(Math.min(...rows.map(r => r.feels)))}` : "in port"; }
+        sub = isAnt ? `<u>Feels </u>${U.temp(Math.min(...rows.map(r => r.feels)))}` : "In Port"; }
     }
     const dt = shipDate(dayStart(D.d) + 43200), short = D.place.includes("Drake") ? "Drake" : D.place.includes("Shetland") ? "Shetlands" : D.place.includes("Peninsula") ? "Peninsula" : D.place;
     return `<button class="tile${D.d === today ? " today" : ""}${past ? " past" : ""}" data-d="${D.d}" aria-label="${esc(DOWL[dt.getUTCDay()] + " " + D.d + ", " + D.place + ", " + tag[1])}"><span class="dow">${DOW[dt.getUTCDay()]}</span><b>${D.d}</b><span class="pl">${esc(short)}</span><i style="background:${tag[0] || "var(--track)"}"></i><em>${tag[1]}</em><span class="sb">${sub}</span></button>`;
