@@ -777,6 +777,14 @@ document.documentElement.setAttribute("data-mode",m)})();
     <div class="dsea"><span>Sea right now</span><b id="destsea"></b><em id="destseasub"></em></div>
   </section>
 
+  <section class="top">
+    <div class="hero">
+      <h2 id="headline"></h2>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div class="next24"><h3>Next 24 hours</h3><div class="n24" id="next24"></div></div>
+  </section>
+
   <section class="mapwrap">
     <div class="tabs" role="group" aria-label="Map view" id="tabs"></div>
     <div id="wavebox">
@@ -802,14 +810,6 @@ document.documentElement.setAttribute("data-mode",m)})();
     </div>
     <iframe id="live" hidden title="Live map" loading="eager" referrerpolicy="no-referrer" allowfullscreen></iframe>
     <div class="noterow"><button class="btn" id="backmap" hidden>Back to our map</button><p class="mapnote" id="mapnote"></p></div>
-  </section>
-
-  <section class="top">
-    <div class="hero">
-      <h2 id="headline"></h2>
-      <div class="facts" id="facts"></div>
-    </div>
-    <div class="next24"><h3>Next 24 hours</h3><div class="n24" id="next24"></div></div>
   </section>
 
   <section class="two">
@@ -1114,8 +1114,8 @@ const LAYERS = {
     legend:() => [-9, -4, 0, 4, 8].map((c, i) => chip(TEMPST[i + 1][1], U.temp(c), "")).join(""), note:"Air temperature forecast."},
   ship: {n:"Ship", ic:"ship", note:"The ship's real track from CruiseMapper, with where it was at noon each day. The thin grey line is its previous voyage. Tap Waves, Wind or another layer to add the forecast."},
 };
-const ORDER = ["ship", "waves", "wind", "gust", "rain", "temp"];
-let tab = "ship", embed = false, liveKey = "";
+const ORDER = ["waves", "wind", "gust", "rain", "temp", "ship"];
+let tab = "waves", embed = false, liveKey = "";
 function buildTabs() {
   $("tabs").innerHTML = '<span class="tabpill" id="tabpill"></span>' + ORDER.map((k, i) => `<button data-k="${k}">${ico(LAYERS[k].ic)}<span>${LAYERS[k].n}</span></button>`).join("");
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => setTab(b.dataset.k));
