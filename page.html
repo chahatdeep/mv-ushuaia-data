@@ -1079,13 +1079,14 @@ function renderIntro() {
   $("nowsub").innerHTML = (ob.length ? `<span class="arr">${esc(ob.join(", "))}</span>` : "") + '<span class="src">From CruiseMapper</span>';
   $("hoptxt").textContent = "";
   $("destname").textContent = S.destination ? S.destination : "Not Reported";
-  $("destsub").innerHTML = '<span class="src">From CruiseMapper</span>';
+  const en = S.dest && S.dest.name && S.destination && S.dest.name.toLowerCase() !== S.destination.toLowerCase() ? S.dest.name : "";
+  $("destsub").innerHTML = (en ? `<span class="arr">${esc(en)} in English</span>` : "") + '<span class="src">From CruiseMapper</span>';
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "Sheltered Water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `Gusts ${U.wind(r.gust)}`]);
   f.push(["Air", U.temp(r.temp), `Feels ${U.temp(r.feels)}`]);
-  const spd = S.speed_kn ?? S.speed_used_kn;                    // the reported speed, so a stopped ship reads 0
-  f.push(["Speed", `${spd} kn`, spd < 0.5 ? "Stopped" : U.wind(spd)]);
+  const spd = S.speed_kn;                                       // only the reported speed; never the assumed cruising speed
+  f.push(spd == null ? ["Speed", "No Data", "Not Reported"] : ["Speed", `${spd} kn`, spd < 0.5 ? "Stopped" : U.wind(spd)]);
   $("facts").innerHTML = f.map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
   const tips = sh ? ["Decks are steady. Dress for wind chill.", "Landings depend on the wind more than the waves."]
     : lv >= 3 ? ["Stay seated or lying down when you can.", "Keep one hand for the ship at all times.", "Mid-ship and lower decks move the least."]
