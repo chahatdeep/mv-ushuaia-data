@@ -1112,10 +1112,10 @@ const LAYERS = {
     legend:() => chip(RAINST[0][1], "Dry", "") + chip(RAINST[2][1], "Light", "") + chip(RAINST[3][1], "Steady", "") + chip(RAINST[4][1], "Heavy", ""), note:"Rain and snow forecast."},
   temp: {n:"Temp", ic:"temp", key:"temp", stops:TEMPST, windy:["temp","ecmwf"], tip:v => U.temp(v),
     legend:() => [-9, -4, 0, 4, 8].map((c, i) => chip(TEMPST[i + 1][1], U.temp(c), "")).join(""), note:"Air temperature forecast."},
-  ship: {n:"Ship", ic:"ship", note:"The ship's real track from CruiseMapper, with where it was at noon each day. The thin grey line is its previous voyage. Tap Waves, Wind or another layer to add the forecast."},
+  ship: {n:"Location", ic:"ship", note:"The ship's real track from CruiseMapper, with where it was at noon each day. The thin grey line is its previous voyage. Tap Waves, Wind or another layer to add the forecast."},
 };
-const ORDER = ["waves", "wind", "gust", "rain", "temp", "ship"];
-let tab = "waves", embed = false, liveKey = "";
+const ORDER = ["ship", "waves", "wind", "gust", "rain", "temp"];
+let tab = "ship", embed = false, liveKey = "";
 function buildTabs() {
   $("tabs").innerHTML = '<span class="tabpill" id="tabpill"></span>' + ORDER.map((k, i) => `<button data-k="${k}">${ico(LAYERS[k].ic)}<span>${LAYERS[k].n}</span></button>`).join("");
   $("tabs").querySelectorAll("button").forEach(b => b.onclick = () => setTab(b.dataset.k));
