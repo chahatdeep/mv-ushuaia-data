@@ -828,6 +828,9 @@ button.day:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 button,a,summary,input[type=range]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button{-webkit-user-select:none;user-select:none}
 @media (min-width:641px) and (max-width:1240px){.n24 b{font-size:15px;letter-spacing:-.03em}.n24 em{font-size:11.5px;letter-spacing:-.02em}}
+.stop #nowsub{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:9px}
+.now .src{color:#17603B}
+html[data-theme=dark] .now .src{color:#8BE3B0}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -1067,12 +1070,16 @@ function renderIntro() {
   const cur = DATA.plan.filter(p => p[0] <= nowS()).pop(), ahead = DATA.route.slice(1).filter(n => !/Beagle/.test(n[3]));
   const rd = S.dest && S.dest.name ? S.dest : null, atRd = !!rd && rd.lat != null && gc(rd.lat, rd.lon) < 2.5;
   const region = S.phase === "port" ? "Ushuaia" : S.phase === "beagle" ? "Beagle Channel" : S.phase === "antarctica" || S.lat < -62.1 ? (S.lat > -63.4 ? "South Shetland Islands" : "Antarctic Peninsula") : "Drake Passage";
-  // Now: the area the ship is in. Next stop: only the destination the ship itself reports, with no time or distance.
-  $("nowname").textContent = region;
-  $("nowsub").innerHTML = `<i style="background:${LV[lv].c}"></i>` + (sh ? "Sheltered Water" : `${LV[lv].k} Sea, ${U.wave(r.wave)} Waves` + (trend ? `, ${ch.up ? "building" : "easing"} ${whenWords(ch.t)}` : ""));
+  // These two cards show only what CruiseMapper reports for the ship: position, its weather reading and the destination text, unchanged.
+  const ll = (v, a, b) => `${Math.abs(v).toFixed(2)}°${v < 0 ? a : b}`, ob = [];
+  if (S.obs_wave_m != null) ob.push(`Waves ${U.wave(S.obs_wave_m)}`);
+  if (S.obs_wind_ms != null) ob.push(`Wind ${U.wind(S.obs_wind_ms * 1.944)}`);
+  if (S.obs_temp_c != null) ob.push(U.temp(S.obs_temp_c));
+  $("nowname").textContent = `${ll(S.lat, "S", "N")}, ${ll(S.lon, "W", "E")}`;
+  $("nowsub").innerHTML = (ob.length ? `<span class="arr">${esc(ob.join(", "))}</span>` : "") + '<span class="src">From CruiseMapper</span>';
   $("hoptxt").textContent = "";
-  if (rd) { $("destname").textContent = rd.name; $("destsub").innerHTML = `<span class="src">${rd.raw && rd.raw.toUpperCase() !== rd.name.toUpperCase() ? "Ship Reports: " + esc(rd.raw) : "Reported by Ship"}</span>`; }
-  else { $("destname").textContent = "Not Announced Yet"; $("destsub").innerHTML = '<span class="src">Waiting for the Ship\'s Next Report</span>'; }
+  $("destname").textContent = S.destination ? S.destination : "Not Reported";
+  $("destsub").innerHTML = '<span class="src">From CruiseMapper</span>';
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "Sheltered Water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `Gusts ${U.wind(r.gust)}`]);
