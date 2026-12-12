@@ -827,6 +827,7 @@ button.day:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 *{-webkit-tap-highlight-color:transparent}
 button,a,summary,input[type=range]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 button{-webkit-user-select:none;user-select:none}
+@media (min-width:641px) and (max-width:1240px){.n24 b{font-size:15px;letter-spacing:-.03em}.n24 em{font-size:11.5px;letter-spacing:-.02em}}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -1067,9 +1068,12 @@ function renderIntro() {
   const rd = S.dest && S.dest.name ? S.dest : null, atRd = !!rd && rd.lat != null && gc(rd.lat, rd.lon) < 2.5;
   const region = S.phase === "port" ? "Ushuaia" : S.phase === "beagle" ? "Beagle Channel" : S.phase === "antarctica" || S.lat < -62.1 ? (S.lat > -63.4 ? "South Shetland Islands" : "Antarctic Peninsula") : "Drake Passage";
   const nowName = atRd ? rd.name : region;
-  let nx, src = "";
+  let nx, src = "", waiting = false;
   if (rd && !atRd) { nx = [rd.eta, rd.lat, rd.lon, rd.name]; src = "Reported by Ship"; }                 // the ship's own broadcast destination wins
-  else { nx = S.eta_landfall && !atRd ? ahead[0] : ahead.find(n => n[0] > nowS() && n[3] !== nowName && (atRd || !cur || n[3] !== cur[3])); src = nx && (S.eta_landfall || nx[3] === "Ushuaia") ? "" : "Planned, May Change"; }
+  else { nx = S.eta_landfall && !atRd ? ahead[0] : ahead.find(n => n[0] > nowS() && n[3] !== nowName && (atRd || !cur || n[3] !== cur[3])); src = "";
+    // an assumed stop is not shown as fact: only the first landfall on the way south and the return to Ushuaia are certain enough
+    const sure = nx && (S.eta_landfall || (nx[3] === "Ushuaia" && (S.phase === "drake_n" || S.phase === "beagle")));
+    if (nx && !sure) { nx = null; waiting = true; } }
   $("nowname").textContent = nowName;
   $("nowsub").innerHTML = `<i style="background:${LV[lv].c}"></i>` + (sh ? "Sheltered Water" : `${LV[lv].k} Sea, ${U.wave(r.wave)} Waves` + (trend ? `, ${ch.up ? "building" : "easing"} ${whenWords(ch.t)}` : ""));
   if (nx) {
@@ -1077,12 +1081,14 @@ function renderIntro() {
     $("destname").textContent = nx[3];
     $("destsub").innerHTML = (sd ? `<span class="arr">${ico("clock")}Arrives <b>${DOW[sd.getUTCDay()]} ${sd.getUTCDate()} Dec, ${hr(nx[0])}</b></span>` : "") + (src ? `<span class="src">${src}</span>` : "");
     $("hoptxt").textContent = [left == null ? "" : left < 1800 ? "Arriving Now" : left < 5400 ? "About an Hour" : left < 172800 ? `${Math.round(left / 3600)} Hours` : `${Math.round(left / 86400)} Days`, dnm == null ? "" : U.dist(dnm)].filter(Boolean).join(", ");
-  } else { $("destname").textContent = "Voyage complete"; $("destsub").textContent = ""; $("hoptxt").textContent = ""; }
+  } else if (waiting) { $("destname").textContent = "Not Announced Yet"; $("destsub").innerHTML = '<span class="src">Waiting for the Ship\'s Next Report</span>'; $("hoptxt").textContent = ""; }
+  else { $("destname").textContent = "Voyage complete"; $("destsub").textContent = ""; $("hoptxt").textContent = ""; }
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "Sheltered Water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `Gusts ${U.wind(r.gust)}`]);
   f.push(["Air", U.temp(r.temp), `Feels ${U.temp(r.feels)}`]);
-  f.push(["Speed", `${S.speed_used_kn} kn`, U.wind(S.speed_used_kn)]);
+  const spd = S.speed_kn ?? S.speed_used_kn;                    // the reported speed, so a stopped ship reads 0
+  f.push(["Speed", `${spd} kn`, spd < 0.5 ? "Stopped" : U.wind(spd)]);
   $("facts").innerHTML = f.map(x => `<div><span>${x[0]}</span><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
   const tips = sh ? ["Decks are steady. Dress for wind chill.", "Landings depend on the wind more than the waves."]
     : lv >= 3 ? ["Stay seated or lying down when you can.", "Keep one hand for the ship at all times.", "Mid-ship and lower decks move the least."]
@@ -1441,7 +1447,7 @@ function renderMap() {
     const S = DATA.ship, ll = (v, a, b) => `${Math.abs(v).toFixed(2)}°${v < 0 ? a : b}`;
     $("shipinfo").innerHTML = [
       ["Position", `${ll(S.lat, "S", "N")}, ${ll(S.lon, "W", "E")}`],
-      ["Speed", `${S.speed_used_kn} kn (${U.wind(S.speed_used_kn)})`],
+      ["Speed", `${S.speed_kn ?? S.speed_used_kn} kn (${U.wind(S.speed_kn ?? S.speed_used_kn)})`],
       ["Heading", `${tc(compass(hd))}, ${Math.round(hd)}°`],
       ["Sailed", `${S.sailed_nm} nm (${U.dist(S.sailed_nm)})`],
       ["Last Report", tc(ago(nowS() - fixT()))],
