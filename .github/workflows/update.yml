@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
 permissions:
-  contents: read
+  contents: write       # lets a run add an empty commit after a failed deploy (see the repair step)
   pages: write
   id-token: write
   actions: write        # lets a run start the next one (see the last step)
@@ -39,6 +39,18 @@ jobs:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v4
+      # A deploy that fails leaves its build id (the commit) unusable: Pages accepts it again but never finishes.
+      # So after a failed deploy, add an empty commit; the next run then deploys under a fresh id.
+      - name: After a failed deploy, add an empty commit so the next run can deploy
+        if: failure() && steps.deploy.conclusion == 'failure' && github.repository == 'kelloggantarcticatrek/tracker-data'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
+          tree=$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$head" --jq .tree.sha)
+          new=$(gh api "repos/$GITHUB_REPOSITORY/git/commits" -f message="Redeploy with a fresh build id" -f tree="$tree" -f "parents[]=$head" --jq .sha)
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/main" -f sha="$new" >/dev/null
+          echo "main moved from $head to $new"
       # GitHub's scheduler never started for these repos, so in tracker-data each run hands off to the next:
       # wait about nine minutes, then start the workflow again. Only one chain runs at a time, and it stops
       # by itself after the voyage. Remove this step once scheduled runs work.
