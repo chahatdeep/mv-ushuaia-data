@@ -158,6 +158,43 @@ def reported_dest(ship, now, speed):
     return out
 
 
+def dest_weather(dest, eta_text, now):
+    """Open-Meteo forecast at the reported destination for the hour of the arrival time CruiseMapper shows.
+    The arrival text carries no time zone; it is read as UTC, the zone ships broadcast it in."""
+    m = re.match(r"([A-Za-z]+) (\d+), (\d+):(\d+)", eta_text or "")
+    if not m or not dest or dest.get("lat") is None:
+        return None
+    try:
+        t = datetime.strptime(f"{now.year} {m.group(1)} {m.group(2)} {m.group(3)}:{m.group(4)}", "%Y %B %d %H:%M").replace(tzinfo=UTC)
+    except ValueError:
+        return None
+    key = f"{dest['lat']},{dest['lon']},{eta_text}"
+    cache_p = STATE / "destwx.json"
+    cache = load(cache_p, None)
+    if cache and cache.get("key") == key and (now - datetime.fromisoformat(cache["fetched"])).total_seconds() < FORECAST_MAX_AGE_H * 3600:
+        return cache["wx"]
+    hour = t.strftime("%Y-%m-%dT%H:00")
+    q = {"latitude": dest["lat"], "longitude": dest["lon"], "forecast_days": 8, "past_days": 2, "timezone": "GMT"}
+    try:
+        wx = json.loads(get("https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(
+            {**q, "hourly": "temperature_2m,wind_speed_10m,wind_gusts_10m,precipitation", "wind_speed_unit": "kn"}, safe=",")))["hourly"]
+        i = wx["time"].index(hour)
+        out = {"t": int(t.timestamp()), "temp_c": wx["temperature_2m"][i], "wind_kn": wx["wind_speed_10m"][i],
+               "gust_kn": wx["wind_gusts_10m"][i], "precip_mm": wx["precipitation"][i], "wave_m": None}
+    except Exception as e:
+        print("destination forecast failed:", e, file=sys.stderr)
+        return cache["wx"] if cache and cache.get("key") == key else None
+    try:
+        mar = json.loads(get("https://marine-api.open-meteo.com/v1/marine?" + urllib.parse.urlencode(
+            {**q, "hourly": "wave_height"}, safe=",")))["hourly"]
+        out["wave_m"] = mar["wave_height"][mar["time"].index(hour)]
+    except Exception as e:
+        print("destination wave forecast failed:", e, file=sys.stderr)
+    STATE.mkdir(exist_ok=True)
+    cache_p.write_text(json.dumps({"key": key, "fetched": now.isoformat(timespec="seconds"), "wx": out}), encoding="utf-8")
+    return out
+
+
 # ---------------------------------------------------------------- ship
 def fetch_ship(now):
     page = get(f"https://www.cruisemapper.com/?imo={IMO}")
@@ -401,6 +438,8 @@ def main():
     ship["speed_avg_kn"] = round(avg, 1) if avg else None
 
     ship["dest"] = reported_dest(ship, fix_time, speed)
+    if ship["dest"]:
+        ship["dest"]["wx"] = dest_weather(ship["dest"], ship.get("eta_reported"), now)
     nodes, eta, phase_now = build_future(fix_time, ship, speed, ship["dest"])
     fc = fetch_forecast(now)
     times = [datetime.fromisoformat(t).replace(tzinfo=UTC) for t in fc["times"]]

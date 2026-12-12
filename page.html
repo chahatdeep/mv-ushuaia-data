@@ -832,6 +832,9 @@ button{-webkit-user-select:none;user-select:none}
 .now .src{color:#17603B}
 html[data-theme=dark] .now .src{color:#8BE3B0}
 .leg{grid-template-columns:minmax(0,1fr) !important}
+.stop #destsub{display:block;text-align:left}
+.stop .dline{display:block;margin-top:4px}
+.stop .dline b{font-weight:700;color:var(--ink)}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -1076,9 +1079,23 @@ function renderIntro() {
   if (S.obs_wind_ms != null) ob.push(`Wind ${U.wind(S.obs_wind_ms * 1.944)}`);
   if (S.obs_temp_c != null) ob.push(U.temp(S.obs_temp_c));
   $("hoptxt").textContent = "";
-  $("destname").textContent = S.destination ? S.destination : "Not Reported";
+  // English name first, then what CruiseMapper reports (name and arrival time), then the forecast there for that hour.
   const en = S.dest && S.dest.name && S.destination && S.dest.name.toLowerCase() !== S.destination.toLowerCase() ? S.dest.name : "";
-  $("destsub").innerHTML = en ? `<span class="arr">${esc(en)} in English</span>` : "";
+  $("destname").textContent = en || S.destination || "Not Reported";
+  const em = /^([A-Za-z]{3})[a-z]* (\d+), (\d+):(\d+)/.exec(S.eta_reported || ""), wx = S.dest && S.dest.wx, dl = [];
+  const etaTxt = em ? `${+em[2]} ${em[1]}, ${em[3] % 12 || 12}:${em[4]} ${em[3] < 12 ? "am" : "pm"}` : "";
+  if (en) dl.push(`<span class="dline">Reported as ${esc(S.destination)}</span>`);
+  if (etaTxt) dl.push(`<span class="dline"><b>ETA ${etaTxt}</b></span>`);
+  if (wx && etaTxt) {
+    const w = [];
+    if (wx.wind_kn != null) w.push(`Wind ${U.wind(wx.wind_kn)}`);
+    if (wx.gust_kn != null) w.push(`Gusts ${U.wind(wx.gust_kn)}`);
+    if (wx.temp_c != null) w.push(U.temp(wx.temp_c));
+    if (wx.wave_m != null) w.push(`Waves ${U.wave(wx.wave_m)}`);
+    if (wx.precip_mm != null) w.push(wx.precip_mm >= 0.1 ? "Rain or Snow" : "Dry");
+    if (w.length) dl.push(`<span class="dline">Forecast then: ${esc(w.join(", "))}</span>`);
+  }
+  $("destsub").innerHTML = dl.join("");
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "Sheltered Water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `Gusts ${U.wind(r.gust)}`]);
@@ -1429,7 +1446,7 @@ function renderMap() {
     const S = DATA.ship, ll = (v, a, b) => `${Math.abs(v).toFixed(2)}°${v < 0 ? a : b}`;
     $("shipinfo").innerHTML = [
       ["Position", `${ll(S.lat, "S", "N")}, ${ll(S.lon, "W", "E")}`],
-      ["Speed", `${S.speed_kn ?? S.speed_used_kn} kn (${U.wind(S.speed_kn ?? S.speed_used_kn)})`],
+      ["Speed", S.speed_kn == null ? "Not Reported" : `${S.speed_kn} kn (${U.wind(S.speed_kn)})`],
       ["Heading", `${tc(compass(hd))}, ${Math.round(hd)}°`],
       ["Sailed", `${S.sailed_nm} nm (${U.dist(S.sailed_nm)})`],
       ["Last Report", tc(ago(nowS() - fixT()))],
