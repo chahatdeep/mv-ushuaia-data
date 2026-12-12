@@ -823,6 +823,10 @@ button.day:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 /* light / dark switch: the page is revealed in a growing circle (see the click handler) */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){z-index:2}::view-transition-old(root){z-index:1}
+/* no grey or blue flash box when a control is tapped on a phone */
+*{-webkit-tap-highlight-color:transparent}
+button,a,summary,input[type=range]{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+button{-webkit-user-select:none;user-select:none}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -1598,7 +1602,7 @@ $("themebtn").onclick = () => {
   if (!document.startViewTransition || still.matches) { setTheme(next, true); return; }
   const r0 = $("themebtn").getBoundingClientRect(), x = r0.left + r0.width / 2, y = r0.top + r0.height / 2, rad = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const vt = document.startViewTransition(() => setTheme(next, true));
-  vt.ready.then(() => document.documentElement.animate({clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`]}, {duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)"})).catch(() => {});
+  vt.ready.then(() => document.documentElement.animate({clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${rad}px at ${x}px ${y}px)`]}, {duration: 380, easing: "cubic-bezier(.3,.7,.3,1)", pseudoElement: "::view-transition-new(root)"})).catch(() => {});
 };
 setTheme(theme, false); setUnits(units); setMode(mode, false);
 sceneKick();
