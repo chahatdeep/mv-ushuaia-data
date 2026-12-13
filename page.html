@@ -835,6 +835,23 @@ html[data-theme=dark] .now .src{color:#8BE3B0}
 .stop #destsub{display:block;text-align:left}
 .stop .dline{display:block;margin-top:4px}
 .stop .dline b{font-weight:700;color:var(--ink)}
+.stop .dcap{font:600 13.5px/1.2 var(--body);color:var(--orange-ink);margin:14px 0 0}
+.stop .dcap:empty,.stop .dwx:empty,.stop #destsub:empty{display:none}
+.stop .dwx{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));margin:10px -22px -18px;border-top:1px solid var(--track)}
+.dwx div{padding:12px 22px 14px;min-width:0;border-right:1px solid var(--track)}
+.dwx div:last-child{border-right:0}
+.dwx span{display:block;font:600 13.5px/1.2 var(--body);color:var(--muted)}
+.dwx b{display:block;font:700 clamp(19px,1.6vw,23px)/1.15 var(--head);letter-spacing:-.03em;margin-top:6px;color:var(--ink)}
+.dwx em{display:block;font-style:normal;font-size:14px;color:var(--ink2);margin-top:3px}
+.stop.next{padding-right:22px}
+.stop.next h2{padding-right:0}
+@media (max-width:760px){
+  .stop .dwx{grid-template-columns:1fr 1fr;margin:10px -18px -16px}
+  .dwx div{padding:11px 18px 12px}
+  .dwx div:nth-child(2n){border-right:0}
+  .dwx div:nth-child(n+3){border-top:1px solid var(--track)}
+  .dwx b{font-size:21px}
+}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
@@ -867,17 +884,10 @@ document.documentElement.setAttribute("data-mode",m)})();
   <section class="dest" aria-label="Next stop">
     <div class="pills"><p class="day" id="dayline"></p><p class="day" id="shiptime"></p></div>
     <div class="leg">
-      <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p><span class="chip" id="hoptxt"></span></div>
+      <div class="stop next"><span class="tag">Next stop</span><h2 id="destname"></h2><p id="destsub"></p><span class="chip" id="hoptxt"></span><p class="dcap" id="destcap"></p><div class="dwx" id="destwx"></div></div>
     </div>
   </section>
 
-  <section class="top">
-    <div class="hero">
-      <h2 id="headline"></h2>
-      <div class="facts" id="facts"></div>
-    </div>
-    <div class="next24"><h3>Next 24 hours</h3><div class="n24" id="next24"></div></div>
-  </section>
 
   <section class="mapwrap">
     <div class="tabs" role="group" aria-label="Map view" id="tabs"></div>
@@ -904,6 +914,14 @@ document.documentElement.setAttribute("data-mode",m)})();
     </div>
     <iframe id="live" hidden title="Live map" loading="eager" referrerpolicy="no-referrer" allowfullscreen></iframe>
     <div class="noterow"><button class="btn" id="backmap" hidden>Back to our map</button><p class="mapnote" id="mapnote"></p></div>
+  </section>
+
+  <section class="top">
+    <div class="hero">
+      <h2 id="headline"></h2>
+      <div class="facts" id="facts"></div>
+    </div>
+    <div class="next24"><h3>Next 24 hours</h3><div class="n24" id="next24"></div></div>
   </section>
 
   <section class="two">
@@ -1078,24 +1096,24 @@ function renderIntro() {
   if (S.obs_wave_m != null) ob.push(`Waves ${U.wave(S.obs_wave_m)}`);
   if (S.obs_wind_ms != null) ob.push(`Wind ${U.wind(S.obs_wind_ms * 1.944)}`);
   if (S.obs_temp_c != null) ob.push(U.temp(S.obs_temp_c));
-  $("hoptxt").textContent = "";
   // English name first, then what CruiseMapper reports (name and arrival time), then the forecast there for that hour.
   const en = S.dest && S.dest.name && S.destination && S.dest.name.toLowerCase() !== S.destination.toLowerCase() ? S.dest.name : "";
-  $("destname").textContent = en || S.destination || "Not Reported";
-  const em = /^([A-Za-z]{3})[a-z]* (\d+), (\d+):(\d+)/.exec(S.eta_reported || ""), wx = S.dest && S.dest.wx, dl = [];
+  const parts = en ? en.split(", ") : [];
+  $("destname").textContent = parts[0] || S.destination || "Not Reported";
+  const em = /^([A-Za-z]{3})[a-z]* (\d+), (\d+):(\d+)/.exec(S.eta_reported || ""), wx = S.dest && S.dest.wx;
   const etaTxt = em ? `${+em[2]} ${em[1]}, ${em[3] % 12 || 12}:${em[4]} ${em[3] < 12 ? "am" : "pm"}` : "";
-  if (en) dl.push(`<span class="dline">Reported as ${esc(S.destination)}</span>`);
-  if (etaTxt) dl.push(`<span class="dline"><b>ETA ${etaTxt}</b></span>`);
+  $("hoptxt").textContent = etaTxt ? `ETA ${etaTxt}` : "";
+  $("destsub").textContent = en ? `${parts[1] ? parts[1] + ", reported" : "Reported"} as ${S.destination}` : "";
+  const dw = [];
   if (wx && etaTxt) {
-    const w = [];
-    if (wx.wind_kn != null) w.push(`Wind ${U.wind(wx.wind_kn)}`);
-    if (wx.gust_kn != null) w.push(`Gusts ${U.wind(wx.gust_kn)}`);
-    if (wx.temp_c != null) w.push(U.temp(wx.temp_c));
-    if (wx.wave_m != null) w.push(wx.wave_m < 0.15 ? "Almost No Waves" : `Waves ${U.wave(wx.wave_m)}`);
-    if (wx.precip_mm != null) w.push(wx.precip_mm >= 0.1 ? "Rain or Snow" : "Dry");
-    if (w.length) dl.push(`<span class="dline">Forecast then: ${esc(w.join(", "))}</span>`);
+    if (wx.wind_kn != null) dw.push(["Wind", U.wind(wx.wind_kn), wx.gust_kn != null ? `Gusts ${U.wind(wx.gust_kn)}` : ""]);
+    if (wx.temp_c != null) dw.push(["Air", U.temp(wx.temp_c), ""]);
+    if (wx.wave_m != null) dw.push(["Waves", wx.wave_m < 0.15 ? "Calm" : U.wave(wx.wave_m), ""]);
+    if (wx.precip_mm != null) dw.push(["Sky", wx.precip_mm >= 0.1 ? "Rain or Snow" : "Dry", ""]);
   }
-  $("destsub").innerHTML = dl.join("");
+  $("destcap").textContent = dw.length ? "Forecast on arrival" : "";
+  $("destwx").innerHTML = dw.map(x => `<div><span>${x[0]}</span><b>${esc(x[1])}</b>${x[2] ? `<em>${esc(x[2])}</em>` : ""}</div>`).join("");
+  $("destwx").style.setProperty("--n", dw.length || 4);
   const f = [];
   f.push(["Waves", `<i style="background:${LV[lv].c}"></i>${sh ? "Calm" : U.wave(r.wave)}`, sh ? "Sheltered Water" : LV[lv].k]);
   f.push(["Wind", U.wind(r.wind), `Gusts ${U.wind(r.gust)}`]);
