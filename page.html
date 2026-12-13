@@ -835,22 +835,25 @@ html[data-theme=dark] .now .src{color:#8BE3B0}
 .stop #destsub{display:block;text-align:left}
 .stop .dline{display:block;margin-top:4px}
 .stop .dline b{font-weight:700;color:var(--ink)}
-.stop .dcap{font:600 13.5px/1.2 var(--body);color:var(--orange-ink);margin:14px 0 0}
+.stop .dcap{font:600 13px/1.2 var(--body);color:var(--orange-ink);margin:9px 0 0}
 .stop .dcap:empty,.stop .dwx:empty,.stop #destsub:empty{display:none}
-.stop .dwx{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));margin:10px -22px -18px;border-top:1px solid var(--track)}
-.dwx div{padding:12px 22px 14px;min-width:0;border-right:1px solid var(--track)}
+.stop.next #destsub{margin-top:4px;font-size:15px}
+.stop .dwx{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));margin:8px -22px -18px;border-top:1px solid var(--track)}
+.dwx div{padding:8px 22px 10px;min-width:0;border-right:1px solid var(--track)}
 .dwx div:last-child{border-right:0}
-.dwx span{display:block;font:600 13.5px/1.2 var(--body);color:var(--muted)}
-.dwx b{display:block;font:700 clamp(19px,1.6vw,23px)/1.15 var(--head);letter-spacing:-.03em;margin-top:6px;color:var(--ink)}
-.dwx em{display:block;font-style:normal;font-size:14px;color:var(--ink2);margin-top:3px}
-.stop.next{padding-right:22px}
-.stop.next h2{padding-right:0}
+.dwx span{display:block;font:600 13px/1.2 var(--body);color:var(--muted)}
+.dwx b{display:inline-block;font:700 19px/1.15 var(--head);letter-spacing:-.03em;margin-top:3px;color:var(--ink);white-space:nowrap}
+.dwx em{display:inline-block;font-style:normal;font-size:13.5px;color:var(--ink2);margin-left:7px;white-space:nowrap}
 @media (max-width:760px){
-  .stop .dwx{grid-template-columns:1fr 1fr;margin:10px -18px -16px}
-  .dwx div{padding:11px 18px 12px}
-  .dwx div:nth-child(2n){border-right:0}
-  .dwx div:nth-child(n+3){border-top:1px solid var(--track)}
-  .dwx b{font-size:21px}
+  .stop .dwx{margin:8px -18px -16px}
+  .dwx div{padding:8px 18px 9px}
+}
+@media (max-width:560px){
+  .stop .dwx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;border-top:0}
+  .dwx div{display:flex;align-items:baseline;gap:6px;padding:6px 11px;border:0;border-radius:999px;background:rgba(255,255,255,.6)}
+  html[data-theme=dark] .dwx div{background:rgba(255,255,255,.1)}
+  .dwx span{font-size:13px}
+  .dwx b{font-size:14.5px;margin:0;letter-spacing:-.01em}
 }
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
@@ -1106,7 +1109,8 @@ function renderIntro() {
   $("destsub").textContent = en ? `${parts[1] ? parts[1] + ", reported" : "Reported"} as ${S.destination}` : "";
   const dw = [];
   if (wx && etaTxt) {
-    if (wx.wind_kn != null) dw.push(["Wind", U.wind(wx.wind_kn), wx.gust_kn != null ? `Gusts ${U.wind(wx.gust_kn)}` : ""]);
+    if (wx.wind_kn != null) dw.push(["Wind", U.wind(wx.wind_kn), ""]);
+    if (wx.gust_kn != null) dw.push(["Gusts", U.wind(wx.gust_kn), ""]);
     if (wx.temp_c != null) dw.push(["Air", U.temp(wx.temp_c), ""]);
     if (wx.wave_m != null) dw.push(["Waves", wx.wave_m < 0.15 ? "Calm" : U.wave(wx.wave_m), ""]);
     if (wx.precip_mm != null) dw.push(["Sky", wx.precip_mm >= 0.1 ? "Rain or Snow" : "Dry", ""]);
