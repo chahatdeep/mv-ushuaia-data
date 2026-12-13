@@ -849,12 +849,16 @@ html[data-theme=dark] .now .src{color:#8BE3B0}
   .dwx div{padding:8px 18px 9px}
 }
 @media (max-width:560px){
-  .stop .dwx{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;border-top:0}
-  .dwx div{display:flex;align-items:baseline;gap:6px;padding:6px 11px;border:0;border-radius:999px;background:rgba(255,255,255,.6)}
-  html[data-theme=dark] .dwx div{background:rgba(255,255,255,.1)}
-  .dwx span{font-size:13px}
-  .dwx b{font-size:14.5px;margin:0;letter-spacing:-.01em}
+  .dwx div{padding:7px 4px 8px 10px}
+  .dwx div:first-child{padding-left:18px}
+  .dwx span{font-size:12px}
+  .dwx b{font-size:15px;letter-spacing:-.02em}
 }
+.stop.next{background:linear-gradient(160deg,#E9F7EE,#DDF1E5)}
+html[data-theme=dark] .stop.next{background:linear-gradient(160deg,rgba(47,179,107,.24),rgba(47,179,107,.12))}
+.next .tag{background:rgba(47,179,107,.2);color:#17603B}
+.stop .dcap{color:#17603B}
+html[data-theme=dark] .next .tag,html[data-theme=dark] .stop .dcap{color:#8BE3B0}
 /* ===== end glass layer ===== */
 #map .lbl{fill:#22344C;stroke:#fff}
 #map .lbl.water,#map .lbl.grat{stroke:none}
